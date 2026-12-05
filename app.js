@@ -139,99 +139,12 @@
   document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
 
   /* =========================================================================
-     3. Interactive Shonen Character (Real-Time Mouse Parallax, Eye Tracking & Energy Burst)
+     3. Bridge to 3D Character Power-Up Event (Handled by character3d.js)
      ========================================================================= */
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const avatarWrap = document.getElementById('heroAvatarWrap');
-  const charHead = document.getElementById('charHead');
-  const charBody = document.getElementById('charBody');
-  const pupilLeft = document.getElementById('pupilLeft');
-  const pupilRight = document.getElementById('pupilRight');
-  const speechBubble = document.getElementById('speechBubble');
-
-  const GREETINGS = [
-    'Powering up LangGraph Agents! ⚡',
-    'Shipping Production RAG APIs! 🚀',
-    'Fine-Tuning Arabic LLMs with LoRA! 🔥',
-    'Building Agentic AI From First Principles! ✨',
-    'Press Ctrl+K to jump anywhere! ⌘'
-  ];
-  let greetIdx = 0;
-
-  // Smooth spring physics state for character tracking
-  const target = { rx: 0, ry: 0, hx: 0, hy: 0, bx: 0, by: 0, ex: 0, ey: 0 };
-  const current = { rx: 0, ry: 0, hx: 0, hy: 0, bx: 0, by: 0, ex: 0, ey: 0 };
-
-  if (avatarWrap && !reducedMotion) {
-    window.addEventListener('mousemove', (e) => {
-      const rect = avatarWrap.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / (window.innerWidth * 0.42)));
-      const ny = Math.max(-1, Math.min(1, (e.clientY - cy) / (window.innerHeight * 0.42)));
-
-      target.ry = nx * 13;       // 3D Y rotation
-      target.rx = -ny * 10;      // 3D X rotation
-      target.hx = nx * 7.5;      // Head horizontal shift
-      target.hy = ny * 5.5;      // Head vertical shift
-      target.bx = nx * 3.2;      // Body subtle parallax
-      target.by = ny * 2.4;
-      target.ex = nx * 4.4;      // Eye pupil horizontal track
-      target.ey = ny * 3.8;      // Eye pupil vertical track
-    }, { passive: true });
-
-    window.addEventListener('mouseleave', () => {
-      Object.keys(target).forEach((k) => { target[k] = 0; });
-    });
-
-    function animateCharacter() {
-      const ease = 0.11;
-      for (const k of Object.keys(current)) {
-        current[k] += (target[k] - current[k]) * ease;
-      }
-
-      avatarWrap.style.transform =
-        `perspective(900px) rotateX(${current.rx.toFixed(2)}deg) rotateY(${current.ry.toFixed(2)}deg)`;
-
-      if (charHead) {
-        charHead.setAttribute('transform', `translate(${current.hx.toFixed(2)}, ${current.hy.toFixed(2)})`);
-      }
-      if (charBody) {
-        charBody.setAttribute('transform', `translate(${current.bx.toFixed(2)}, ${current.by.toFixed(2)})`);
-      }
-      if (pupilLeft) {
-        pupilLeft.setAttribute('transform', `translate(${current.ex.toFixed(2)}, ${current.ey.toFixed(2)})`);
-      }
-      if (pupilRight) {
-        pupilRight.setAttribute('transform', `translate(${current.ex.toFixed(2)}, ${current.ey.toFixed(2)})`);
-      }
-
-      requestAnimationFrame(animateCharacter);
-    }
-    requestAnimationFrame(animateCharacter);
-  }
-
   function triggerCharacterPowerUp() {
-    if (!avatarWrap) return;
-    avatarWrap.classList.remove('charged');
-    void avatarWrap.offsetWidth; // restart CSS burst animation
-    avatarWrap.classList.add('charged');
-
-    if (speechBubble) {
-      speechBubble.textContent = GREETINGS[greetIdx % GREETINGS.length];
-      greetIdx++;
-      speechBubble.classList.add('pop');
-      setTimeout(() => speechBubble.classList.remove('pop'), 380);
-    }
+    window.dispatchEvent(new CustomEvent('mr:powerup'));
   }
-
-  avatarWrap?.addEventListener('click', triggerCharacterPowerUp);
-  avatarWrap?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      triggerCharacterPowerUp();
-    }
-  });
 
   /* =========================================================================
      4. Subtle Light-First Interactive Particle Canvas

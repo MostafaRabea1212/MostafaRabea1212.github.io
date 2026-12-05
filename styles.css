@@ -126,6 +126,54 @@ kbd {
   pointer-events: none;
 }
 
+/* Full-Viewport Transparent 3D WebGL Character Layer */
+#char3dCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.char-hit-target {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: transparent;
+  border: none;
+  z-index: 65;
+  cursor: pointer;
+}
+
+.char-hit-target:focus-visible {
+  outline: 2px dashed var(--accent);
+}
+
+.char-scroll-hud {
+  position: fixed;
+  bottom: 18px;
+  right: 20px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.char-scroll-hud.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .mesh-blob {
   position: fixed;
   border-radius: 50%;
@@ -463,19 +511,31 @@ kbd {
 
 .hero-lead strong { color: var(--text); font-weight: 600; }
 
-/* Interactive Character Stage (Center of Screen) */
+/* Interactive 3D Character Stage (Prominent Centerpiece of Hero) */
 .character-stage {
   position: relative;
-  width: min(100%, 660px);
-  min-height: 365px;
+  width: min(100%, 760px);
+  min-height: 490px;
   display: grid;
   place-items: center;
-  margin: 4px auto;
+  margin: 8px auto;
+}
+
+.stage-pedestal {
+  position: relative;
+  width: 340px;
+  height: 340px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  margin-top: 34px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(37, 99, 235, 0.06) 48%, transparent 72%);
+  border-radius: 50%;
 }
 
 .speech-bubble {
   position: absolute;
-  top: 2px;
+  top: 0;
   left: 50%;
   transform: translateX(-50%);
   padding: 8px 16px;
@@ -487,7 +547,7 @@ kbd {
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
-  z-index: 6;
+  z-index: 80;
   transition: transform 0.25s ease, border-color 0.25s ease;
 }
 

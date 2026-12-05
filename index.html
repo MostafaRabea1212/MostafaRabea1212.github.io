@@ -21,6 +21,11 @@
   <!-- Subtle Light Architectural Particle Canvas -->
   <canvas id="bgCanvas" aria-hidden="true"></canvas>
 
+  <!-- Full-Viewport Transparent 3D Character Layer (Hero Centerpiece -> Scroll Flying Companion) -->
+  <canvas id="char3dCanvas" aria-hidden="true"></canvas>
+  <button class="char-hit-target" id="charHitTarget" type="button" aria-label="Click 3D character to trigger energy power-up"></button>
+  <div class="char-scroll-hud mono" id="charScrollHud" aria-hidden="true">⚡ Hero Mode</div>
+
   <!-- Soft Daylight Mesh Blobs -->
   <div class="mesh-blob mesh-1" aria-hidden="true"></div>
   <div class="mesh-blob mesh-2" aria-hidden="true"></div>
@@ -107,7 +112,7 @@
           </p>
         </div>
 
-        <!-- CENTERPIECE INTERACTIVE ANIME CHARACTER (Follows Mouse + Eye Tracking + Energy Aura) -->
+        <!-- CENTERPIECE 3D INTERACTIVE ANIME CHARACTER STAGE (Prominent Full-Height Hero Space) -->
         <div class="character-stage reveal" id="characterStage" data-delay="80">
           <!-- Orbiting Tech Chips -->
           <div class="orbit-chip orbit-1 mono">LangGraph</div>
@@ -119,183 +124,13 @@
 
           <!-- Interactive Speech Bubble -->
           <div class="speech-bubble mono" id="speechBubble" aria-live="polite">
-            Move your mouse — or click me to power up! ⚡
+            Move mouse · Click me to charge 3D aura · Scroll to see me fly! ⚡
           </div>
 
-          <!-- Animated Character Wrapper (3D Parallax + Hover Charge) -->
-          <div class="hero-avatar-wrap" id="heroAvatarWrap" role="button" tabindex="0" aria-label="Interactive animated character — click to trigger energy aura">
+          <!-- Visual Stage Pedestal Glow behind 3D Canvas -->
+          <div class="stage-pedestal" aria-hidden="true">
             <div class="aura-ring aura-ring-1"></div>
             <div class="aura-ring aura-ring-2"></div>
-            <div class="aura-burst" id="auraBurst"></div>
-
-            <!-- Layered Custom Vector Shonen Adventurer (Gon-inspired green/gold spiky hair hero) -->
-            <svg class="shonen-svg" id="shonenSvg" viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated spiky-haired shonen AI explorer character">
-              <defs>
-                <radialGradient id="auraGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.34"/>
-                  <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.14"/>
-                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#064e3b"/>
-                  <stop offset="48%" stop-color="#0f2922"/>
-                  <stop offset="100%" stop-color="#047857"/>
-                </linearGradient>
-                <linearGradient id="hairTip" x1="50%" y1="0%" x2="50%" y2="100%">
-                  <stop offset="0%" stop-color="#10b981"/>
-                  <stop offset="100%" stop-color="#064e3b"/>
-                </linearGradient>
-                <linearGradient id="jacketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#10b981"/>
-                  <stop offset="100%" stop-color="#047857"/>
-                </linearGradient>
-                <linearGradient id="trimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#f59e0b"/>
-                  <stop offset="100%" stop-color="#fb923c"/>
-                </linearGradient>
-                <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#ffe4c9"/>
-                  <stop offset="100%" stop-color="#f7c8a0"/>
-                </linearGradient>
-                <radialGradient id="energyOrb" cx="40%" cy="35%" r="60%">
-                  <stop offset="0%" stop-color="#fef08a"/>
-                  <stop offset="45%" stop-color="#f59e0b"/>
-                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.2"/>
-                </radialGradient>
-                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.14"/>
-                </filter>
-              </defs>
-
-              <!-- Ambient Aura Backdrop -->
-              <circle cx="160" cy="175" r="138" fill="url(#auraGlow)" class="svg-aura-circle"/>
-
-              <!-- Floating Ground Shadow -->
-              <ellipse cx="160" cy="316" rx="72" ry="11" fill="rgba(15, 23, 42, 0.12)" class="svg-shadow"/>
-
-              <!-- Whole Floating Body Group -->
-              <g class="char-float" filter="url(#softShadow)">
-                <!-- Torso & Jacket Layer (Parallax Layer 1) -->
-                <g id="charBody">
-                  <!-- Backpack straps -->
-                  <path d="M114 218 L104 282 L124 286 L132 224 Z" fill="#b45309"/>
-                  <path d="M206 218 L216 282 L196 286 L188 224 Z" fill="#b45309"/>
-
-                  <!-- Green Adventure Jacket -->
-                  <path d="M108 222 C112 204 134 198 160 198 C186 198 208 204 212 222 L222 292 C222 300 214 304 202 304 L118 304 C106 304 98 300 98 292 Z" fill="url(#jacketGrad)" stroke="#064e3b" stroke-width="2.5"/>
-
-                  <!-- White Inner Tee & Collar -->
-                  <path d="M140 202 L160 236 L180 202 Z" fill="#ffffff"/>
-                  <path d="M126 202 L144 242 L132 246 L114 210 Z" fill="#059669" stroke="#064e3b" stroke-width="2"/>
-                  <path d="M194 202 L176 242 L188 246 L206 210 Z" fill="#059669" stroke="#064e3b" stroke-width="2"/>
-
-                  <!-- Warm Gold-Orange Jacket Trim & Zipper -->
-                  <path d="M103 292 L217 292 L215 301 L105 301 Z" fill="url(#trimGrad)"/>
-                  <line x1="160" y1="234" x2="160" y2="294" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
-
-                  <!-- Left Arm (Waving / Resting) -->
-                  <g id="charArmLeft" class="char-arm-left">
-                    <path d="M108 224 C86 232 76 254 84 274 C88 283 100 282 106 273 L116 246 Z" fill="url(#jacketGrad)" stroke="#064e3b" stroke-width="2.5"/>
-                    <circle cx="88" cy="274" r="11" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
-                  </g>
-
-                  <!-- Right Arm Holding Glowing AI Energy Orb -->
-                  <g id="charArmRight" class="char-arm-right">
-                    <path d="M212 224 C236 228 248 216 254 198 C258 188 246 182 238 190 L214 212 Z" fill="url(#jacketGrad)" stroke="#064e3b" stroke-width="2.5"/>
-                    <circle cx="250" cy="192" r="11" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
-                    <!-- Nen-style Golden-Emerald Energy Orb -->
-                    <circle cx="255" cy="166" r="18" fill="url(#energyOrb)" class="energy-orb"/>
-                    <circle cx="255" cy="166" r="8" fill="#fef9c3" class="energy-core"/>
-                  </g>
-
-                  <!-- Neck -->
-                  <rect x="148" y="182" width="24" height="24" rx="10" fill="url(#skinGrad)"/>
-                  <path d="M148 190 Q160 198 172 190" fill="none" stroke="rgba(180,83,9,0.22)" stroke-width="3"/>
-                </g>
-
-                <!-- Head & Dynamic Hair Layer (Parallax Layer 2) -->
-                <g id="charHead">
-                  <!-- Iconic Tall Spiky Shonen Hair (Back & Crown Spikes) -->
-                  <path d="
-                    M95 138
-                    L76 112 L100 110
-                    L82 68 L116 86
-                    L118 28 L146 68
-                    L160 12 L176 68
-                    L204 28 L204 86
-                    L238 68 L220 110
-                    L244 112 L225 138
-                    C224 166 210 184 160 186
-                    C110 184 96 166 95 138 Z"
-                    fill="url(#hairGrad)" stroke="#042f2e" stroke-width="2.5" stroke-linejoin="round"/>
-
-                  <!-- Emerald Highlight Tips on Spikes -->
-                  <path d="M160 15 L152 46 L160 38 L168 46 Z" fill="url(#hairTip)" opacity="0.9"/>
-                  <path d="M119 31 L118 58 L127 50 L135 59 Z" fill="url(#hairTip)" opacity="0.85"/>
-                  <path d="M203 31 L187 59 L195 50 L204 58 Z" fill="url(#hairTip)" opacity="0.85"/>
-
-                  <!-- Ears -->
-                  <ellipse cx="106" cy="144" rx="9" ry="13" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
-                  <ellipse cx="214" cy="144" rx="9" ry="13" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
-
-                  <!-- Face Shape -->
-                  <path d="M110 122 C110 98 210 98 210 122 C212 154 198 188 160 192 C122 188 108 154 110 122 Z" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
-
-                  <!-- Front Bangs -->
-                  <path d="M108 126 C116 104 134 94 160 94 C186 94 204 104 212 126 L200 112 L188 128 L175 108 L160 129 L145 108 L132 128 L120 112 Z" fill="url(#hairGrad)" stroke="#042f2e" stroke-width="2" stroke-linejoin="round"/>
-
-                  <!-- Expressive Eyebrows -->
-                  <path d="M124 128 Q138 122 148 128" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round"/>
-                  <path d="M172 128 Q182 122 196 128" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round"/>
-
-                  <!-- Eyes Container (Track Mouse Cursor Live!) -->
-                  <g class="char-eyes">
-                    <!-- Left Eye White -->
-                    <ellipse cx="137" cy="145" rx="13" ry="15" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-                    <!-- Right Eye White -->
-                    <ellipse cx="183" cy="145" rx="13" ry="15" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
-
-                    <!-- Left Pupil Group (Moves with Cursor) -->
-                    <g id="pupilLeft">
-                      <ellipse cx="137" cy="146" rx="7.5" ry="9.5" fill="#451a03"/>
-                      <ellipse cx="137" cy="147" rx="4.5" ry="6" fill="#0f172a"/>
-                      <circle cx="134" cy="141" r="3" fill="#ffffff"/>
-                      <circle cx="140" cy="150" r="1.4" fill="#fde68a"/>
-                    </g>
-
-                    <!-- Right Pupil Group (Moves with Cursor) -->
-                    <g id="pupilRight">
-                      <ellipse cx="183" cy="146" rx="7.5" ry="9.5" fill="#451a03"/>
-                      <ellipse cx="183" cy="147" rx="4.5" ry="6" fill="#0f172a"/>
-                      <circle cx="180" cy="141" r="3" fill="#ffffff"/>
-                      <circle cx="186" cy="150" r="1.4" fill="#fde68a"/>
-                    </g>
-
-                    <!-- Subtle Blink Eyelids -->
-                    <rect x="122" y="128" width="30" height="34" rx="12" fill="url(#skinGrad)" class="eyelid"/>
-                    <rect x="168" y="128" width="30" height="34" rx="12" fill="url(#skinGrad)" class="eyelid"/>
-                  </g>
-
-                  <!-- Soft Rosy Cheeks -->
-                  <ellipse cx="122" cy="161" rx="7" ry="3.8" fill="#fb7185" opacity="0.32"/>
-                  <ellipse cx="198" cy="161" rx="7" ry="3.8" fill="#fb7185" opacity="0.32"/>
-
-                  <!-- Nose -->
-                  <path d="M160 154 L158 161 L162 162" fill="none" stroke="#c28e64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-
-                  <!-- Confident Smile -->
-                  <path id="charMouth" d="M147 171 Q160 182 173 171" fill="none" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/>
-                </g>
-
-                <!-- Floating Sparkle Particles around Character -->
-                <g class="char-sparkles">
-                  <circle cx="74" cy="150" r="4" fill="#10b981"/>
-                  <circle cx="248" cy="112" r="3.5" fill="#f59e0b"/>
-                  <circle cx="96" cy="70" r="3" fill="#2563eb"/>
-                  <circle cx="234" cy="248" r="3.5" fill="#10b981"/>
-                </g>
-              </g>
-            </svg>
           </div>
         </div>
 
@@ -739,5 +574,6 @@
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
+  <script type="module" src="character3d.js"></script>
 </body>
 </html>
