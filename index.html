@@ -1,354 +1,743 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Mostafa Rabea — AI/ML Engineer</title>
-<meta name="description" content="Portfolio of Mostafa Rabea Shabaan — AI/ML Engineer specializing in Generative AI, RAG, LLM fine-tuning and Computer Vision.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#0a0a0f;
-  --bg2:#101018;
-  --card:#14141f;
-  --border:#23233a;
-  --text:#e8e8f0;
-  --muted:#9a9ab0;
-  --accent:#7c5cff;
-  --accent2:#00e0c6;
-  --gradient:linear-gradient(135deg,#7c5cff 0%,#00e0c6 100%);
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;line-height:1.6}
-::selection{background:var(--accent);color:#fff}
-a{color:inherit;text-decoration:none}
-.mono{font-family:'JetBrains Mono',monospace}
-
-/* ---------- Nav ---------- */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,15,.75);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);transition:.3s}
-.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:16px 28px}
-.logo{font-weight:800;font-size:1.2rem;color:#b7a6ff;letter-spacing:-.3px}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .logo{background:var(--gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-}
-.nav-links{display:flex;gap:30px;list-style:none}
-.nav-links a{color:var(--muted);font-size:.92rem;font-weight:500;transition:.25s;position:relative}
-.nav-links a::after{content:'';position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--gradient);transition:.3s;border-radius:2px}
-.nav-links a:hover{color:var(--text)}
-.nav-links a:hover::after{width:100%}
-.burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:6px}
-.burger span{width:24px;height:2px;background:var(--text);border-radius:2px;transition:.3s}
-
-/* ---------- Hero ---------- */
-.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;padding:130px 28px 80px;text-align:center}
-.hero::before{content:'';position:absolute;inset:0;background:
-  radial-gradient(600px 400px at 20% 20%,rgba(124,92,255,.14),transparent 60%),
-  radial-gradient(600px 400px at 80% 80%,rgba(0,224,198,.1),transparent 60%);pointer-events:none}
-.hero-content{position:relative;z-index:1;max-width:880px}
-.hero-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:rgba(124,92,255,.08);color:var(--accent2);padding:7px 18px;border-radius:100px;font-size:.85rem;font-weight:500;margin-bottom:26px}
-.dot{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.8s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
-.hero h1{font-size:clamp(2.4rem,6vw,4.3rem);font-weight:800;letter-spacing:-1.5px;line-height:1.12}
-.hero h1 .grad{color:#b7a6ff}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .hero h1 .grad{background:var(--gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-}
-.typing{font-size:clamp(1.1rem,2.4vw,1.5rem);color:var(--muted);margin:22px 0 10px;min-height:2.2em;font-weight:500}
-.typing .cursor{display:inline-block;width:2px;background:var(--accent2);animation:blink .8s infinite;margin-left:2px}
-@keyframes blink{50%{opacity:0}}
-.hero p.lead{color:var(--muted);max-width:640px;margin:6px auto 38px;font-size:1.02rem}
-.btn-row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:9px;padding:14px 32px;border-radius:12px;font-weight:600;font-size:.95rem;transition:.3s;cursor:pointer;border:none}
-.btn-primary{background:var(--gradient);color:#0a0a0f}
-.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(124,92,255,.4)}
-.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
-.btn-ghost:hover{border-color:var(--accent);transform:translateY(-3px)}
-.socials{display:flex;gap:18px;justify-content:center;margin-top:44px}
-.socials a{width:46px;height:46px;border:1px solid var(--border);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted);transition:.3s}
-.socials a:hover{color:#fff;border-color:var(--accent);background:rgba(124,92,255,.12);transform:translateY(-4px)}
-.socials svg{width:21px;height:21px;fill:currentColor}
-.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);color:var(--muted);font-size:.78rem;letter-spacing:2px;animation:float 2.4s ease-in-out infinite}
-@keyframes float{50%{transform:translate(-50%,9px)}}
-
-/* ---------- Sections ---------- */
-section{max-width:1200px;margin:0 auto;padding:100px 28px}
-.sec-tag{display:inline-flex;align-items:center;gap:8px;color:var(--accent2);font-weight:700;font-size:.82rem;letter-spacing:2.5px;text-transform:uppercase;border:1px solid rgba(0,224,198,.35);background:rgba(0,224,198,.07);padding:7px 18px;border-radius:100px}
-.sec-tag::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent2)}
-.sec-title{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-1px;margin:12px 0 44px}
-.sec-title .grad{color:#b7a6ff}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .sec-title .grad{background:var(--gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-}
-
-/* reveal */
-.reveal{opacity:0;transform:translateY(34px);transition:opacity .7s ease,transform .7s ease}
-.reveal.visible{opacity:1;transform:none}
-
-/* ---------- Marquee ---------- */
-.marquee-wrap{padding:36px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;background:var(--bg2)}
-.marquee{display:flex;gap:56px;width:max-content;animation:scroll 26s linear infinite}
-.marquee-wrap:hover .marquee{animation-play-state:paused}
-@keyframes scroll{to{transform:translateX(-50%)}}
-.m-item{font-family:'JetBrains Mono',monospace;font-size:1.05rem;color:var(--muted);display:flex;align-items:center;gap:56px;white-space:nowrap}
-.m-item b{color:var(--text);font-weight:600}
-.m-star{color:var(--accent);font-size:1.3rem}
-
-/* ---------- About ---------- */
-.about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:52px;align-items:start}
-.about-grid p{color:var(--muted);margin-bottom:18px}
-.about-grid p strong{color:var(--text)}
-.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;margin-bottom:18px;transition:.3s}
-.stat-card:hover{transform:translateY(-4px);border-color:var(--accent)}
-.stat-card .num{font-size:2rem;font-weight:800;color:#b7a6ff}
-@supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .stat-card .num{background:var(--gradient);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-}
-.stat-card .lbl{color:var(--muted);font-size:.9rem}
-
-/* ---------- Skills ---------- */
-.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px}
-.skill-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:26px;transition:.3s}
-.skill-card:hover{transform:translateY(-5px);border-color:rgba(124,92,255,.55);box-shadow:0 14px 36px rgba(0,0,0,.4)}
-.skill-card h3{font-size:1.02rem;margin-bottom:16px;display:flex;align-items:center;gap:10px}
-.skill-card h3 .ico{width:36px;height:36px;border-radius:10px;background:rgba(124,92,255,.13);display:flex;align-items:center;justify-content:center;font-size:1.05rem}
-.tags{display:flex;flex-wrap:wrap;gap:9px}
-.tag{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:100px;font-size:.82rem;font-weight:500;transition:.25s}
-.tag:hover{color:var(--accent2);border-color:var(--accent2);transform:translateY(-2px)}
-
-/* ---------- Projects ---------- */
-.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:26px}
-.proj-card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.35s}
-.proj-card:hover{transform:translateY(-7px);border-color:rgba(0,224,198,.5);box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.proj-top{padding:26px 26px 0;display:flex;justify-content:space-between;align-items:flex-start}
-.proj-icon{width:52px;height:52px;border-radius:14px;background:var(--gradient);display:flex;align-items:center;justify-content:center;font-size:1.5rem}
-.proj-link{color:var(--muted);font-size:.85rem;font-weight:600;transition:.25s}
-.proj-link:hover{color:var(--accent2)}
-.proj-card h3{font-size:1.2rem;margin:20px 26px 12px;letter-spacing:-.3px}
-.proj-card>p{color:var(--muted);font-size:.92rem;padding:0 26px;flex:1}
-.proj-tags{padding:18px 26px 8px}
-.proj-stack{padding:0 26px 26px;color:var(--accent2);font-family:'JetBrains Mono',monospace;font-size:.74rem;border-top:1px dashed var(--border);padding-top:16px;margin-top:10px}
-
-/* ---------- Education & Certs ---------- */
-.ec-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
-.ec-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;transition:.3s}
-.ec-card:hover{border-color:rgba(124,92,255,.5);transform:translateY(-4px)}
-.ec-card .date{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--accent2);letter-spacing:1px}
-.ec-card h3{margin:10px 0 8px;font-size:1.1rem}
-.ec-card p{color:var(--muted);font-size:.9rem}
-.cert-list{margin-top:14px;display:flex;flex-direction:column;gap:12px}
-.cert-item{display:flex;gap:12px;align-items:flex-start;color:var(--muted);font-size:.92rem}
-.cert-item svg{flex-shrink:0;margin-top:3px}
-.cert-item strong{color:var(--text);font-weight:600}
-
-/* ---------- Contact ---------- */
-.contact-box{background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:60px 44px;text-align:center;position:relative;overflow:hidden}
-.contact-box::before{content:'';position:absolute;inset:0;background:radial-gradient(500px 300px at 50% 0%,rgba(124,92,255,.16),transparent 70%);pointer-events:none}
-.contact-box h2{font-size:clamp(1.7rem,3.5vw,2.4rem);font-weight:800;letter-spacing:-.8px;margin-bottom:14px}
-.contact-box>p{color:var(--muted);max-width:540px;margin:0 auto 34px}
-.contact-chips{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
-.chip{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--border);background:var(--card);padding:12px 22px;border-radius:100px;font-size:.9rem;color:var(--muted);transition:.3s}
-.chip:hover{color:var(--text);border-color:var(--accent);transform:translateY(-3px)}
-.chip svg{width:17px;height:17px;fill:var(--accent2)}
-
-footer{border-top:1px solid var(--border);padding:32px 28px;text-align:center;color:var(--muted);font-size:.85rem}
-footer .mono{color:var(--accent2)}
-
-@media(max-width:860px){
-  .about-grid,.ec-grid{grid-template-columns:1fr}
-  .nav-links{position:fixed;top:64px;right:0;left:0;flex-direction:column;background:var(--bg2);border-bottom:1px solid var(--border);padding:22px 28px;gap:18px;transform:translateY(-140%);transition:.35s;z-index:99}
-  .nav-links.open{transform:none}
-  .burger{display:flex}
-  .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
-  .burger.open span:nth-child(2){opacity:0}
-  .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
-}
-</style>
-<base target="_blank">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer</title>
+  <meta name="description" content="Portfolio of Mostafa Rabea Shabaan — AI &amp; Machine Learning Engineer specializing in Generative AI, Agentic Systems (LangChain &amp; LangGraph), Production RAG pipelines, LLM Fine-Tuning, and NLP." />
+  <meta property="og:title" content="Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer" />
+  <meta property="og:description" content="Generative AI, Multi-Agent Systems, Production RAG, Arabic LLM Fine-Tuning &amp; NLP Engineering." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23059669'/%3E%3Cstop offset='100%25' stop-color='%232563eb'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='monospace' font-weight='800' font-size='26' fill='%23ffffff'%3EMR%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <!-- Top Reading Progress -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-<nav>
-  <div class="nav-inner">
-    <a href="#home" class="logo">Mostafa&nbsp;Rabea<span style="color:var(--accent2)">.</span></a>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#education">Education</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-    <button class="burger" id="burger" aria-label="menu"><span></span><span></span><span></span></button>
-  </div>
-</nav>
+  <!-- Subtle Light Architectural Particle Canvas -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
 
-<header class="hero" id="home">
-  <div class="hero-content">
-    <div class="hero-badge"><span class="dot"></span> Available for internships &amp; opportunities</div>
-    <h1>Mostafa <span class="grad">Rabea</span><br><span style="font-size:.62em;font-weight:700;color:var(--muted)">AI / Machine Learning Engineer</span></h1>
-    <div class="typing mono">I build <span id="typed"></span><span class="cursor">&nbsp;</span></div>
-    <p class="lead">Generative AI &amp; ML practitioner with hands-on experience in RAG systems, LLM fine-tuning, and real-time computer vision — building end-to-end pipelines from data to deployment.</p>
-    <div class="btn-row">
-      <a href="#projects" class="btn btn-primary">View My Work ↓</a>
-      <a href="mailto:mostafa6m666@gmail.com" class="btn btn-ghost">Get In Touch</a>
-    </div>
-    <div class="socials">
-      <a href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M12 .5C5.6.5.5 5.6.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C16.3 4.7 17.3 5 17.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.6 18.4.5 12 .5z"/></svg></a>
-      <a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.16h4.52V23H.24V8.16zM8.34 8.16h4.33v2.03h.06c.6-1.14 2.08-2.34 4.28-2.34 4.57 0 5.41 3.01 5.41 6.92V23h-4.51v-7.2c0-1.72-.03-3.93-2.4-3.93-2.4 0-2.77 1.87-2.77 3.8V23H8.34V8.16z"/></svg></a>
-      <a href="mailto:mostafa6m666@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24"><path d="M2 4h20a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm10 8.7L3.6 6h16.8L12 12.7zM3 8.1V18h18V8.1l-9 7.2-9-7.2z"/></svg></a>
-      <a href="https://wa.me/201032237270" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M12 .5C5.7.5.6 5.6.6 11.9c0 2 .5 4 1.5 5.7L.5 23.5l6.1-1.6a11.4 11.4 0 0 0 5.4 1.4c6.3 0 11.4-5.1 11.4-11.4S18.3.5 12 .5zm0 20.9c-1.7 0-3.4-.5-4.9-1.3l-.4-.2-3.6 1 1-3.5-.3-.4a9.4 9.4 0 0 1-1.4-5c0-5.2 4.2-9.4 9.4-9.4s9.4 4.2 9.4 9.4-4.2 9.4-9.4 9.4zm5.2-7c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.4z"/></svg></a>
-    </div>
-  </div>
-  <div class="scroll-hint">SCROLL ↓</div>
-</header>
+  <!-- Soft Daylight Mesh Blobs -->
+  <div class="mesh-blob mesh-1" aria-hidden="true"></div>
+  <div class="mesh-blob mesh-2" aria-hidden="true"></div>
+  <div class="mesh-blob mesh-3" aria-hidden="true"></div>
 
-<div class="marquee-wrap">
-  <div class="marquee" id="marquee"></div>
-</div>
+  <!-- Floating Glass Navbar -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Mostafa Rabea Home">
+        <span class="brand-mark">MR</span>
+        <span class="brand-name">Mostafa<span class="brand-dot">.ai</span></span>
+      </a>
 
-<section id="about">
-  <div class="reveal">
-    <span class="sec-tag">About Me</span>
-    <h2 class="sec-title">A little bit <span class="grad">about me</span></h2>
-  </div>
-  <div class="about-grid">
-    <div class="reveal">
-      <p>I'm an <strong>AI Specialization student</strong> at the Faculty of Computers and Artificial Intelligence, Minia National University (expected graduation 2027), and a hands-on <strong>AI/ML practitioner</strong>.</p>
-      <p>I design and build <strong>Generative AI and Machine Learning systems</strong> — including Retrieval-Augmented Generation (RAG), LLM fine-tuning with LoRA, and real-time computer vision pipelines.</p>
-      <p>My strength is delivering <strong>end-to-end solutions</strong>: data preparation, model training, inference, vector search, API development, and model serving — using Python and the modern AI stack.</p>
-    </div>
-    <div class="reveal">
-      <div class="stat-card"><div class="num">3+</div><div class="lbl">End-to-end AI projects built &amp; deployed</div></div>
-      <div class="stat-card"><div class="num">2.7K</div><div class="lbl">SFT training samples prepared for Arabic LLM fine-tuning</div></div>
-      <div class="stat-card"><div class="num">2027</div><div class="lbl">Expected B.Sc. graduation — AI Specialization</div></div>
-    </div>
-  </div>
-</section>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#about" class="nav-link">About</a>
+        <a href="#pipeline" class="nav-link">Architecture</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#skills" class="nav-link">Stack</a>
+        <a href="#terminal" class="nav-link">Shell</a>
+        <a href="#education" class="nav-link">Education</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
 
-<section id="skills">
-  <div class="reveal">
-    <span class="sec-tag">My Skills</span>
-    <h2 class="sec-title">Tech I <span class="grad">work with</span></h2>
-  </div>
-  <div class="skills-grid">
-    <div class="skill-card reveal"><h3><span class="ico">🐍</span>Programming</h3><div class="tags"><span class="tag">Python</span><span class="tag">C++</span><span class="tag">Data Structures &amp; Algorithms</span><span class="tag">Problem Solving</span></div></div>
-    <div class="skill-card reveal"><h3><span class="ico">🧠</span>AI / ML</h3><div class="tags"><span class="tag">PyTorch</span><span class="tag">TensorFlow</span><span class="tag">Keras</span><span class="tag">scikit-learn</span><span class="tag">Hugging Face Transformers</span><span class="tag">Ultralytics YOLO</span></div></div>
-    <div class="skill-card reveal"><h3><span class="ico">✨</span>Generative AI</h3><div class="tags"><span class="tag">LangChain</span><span class="tag">LangGraph</span><span class="tag">Fine-Tuning</span><span class="tag">LLaMA-Factory</span><span class="tag">LoRA / PEFT</span><span class="tag">vLLM</span><span class="tag">RAG</span><span class="tag">LLM APIs</span></div></div>
-    <div class="skill-card reveal"><h3><span class="ico">⚙️</span>Backend &amp; Databases</h3><div class="tags"><span class="tag">FastAPI</span><span class="tag">Pydantic</span><span class="tag">Uvicorn</span><span class="tag">MongoDB</span><span class="tag">Qdrant</span><span class="tag">Chroma</span></div></div>
-    <div class="skill-card reveal"><h3><span class="ico">👁️</span>Computer Vision</h3><div class="tags"><span class="tag">OpenCV</span><span class="tag">YOLO26</span><span class="tag">ByteTrack</span><span class="tag">BoT-SORT</span><span class="tag">DeepOCSORT</span></div></div>
-    <div class="skill-card reveal"><h3><span class="ico">🛠️</span>Data &amp; Tools</h3><div class="tags"><span class="tag">NumPy</span><span class="tag">Pandas</span><span class="tag">Matplotlib</span><span class="tag">Docker</span><span class="tag">Git &amp; GitHub</span><span class="tag">Postman</span><span class="tag">Weights &amp; Biases</span></div></div>
-  </div>
-</section>
+      <div class="nav-actions">
+        <button class="cmd-trigger" id="cmdTrigger" type="button" aria-label="Open Command Palette">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Quick Jump</span>
+          <kbd>Ctrl K</kbd>
+        </button>
 
-<section id="projects">
-  <div class="reveal">
-    <span class="sec-tag">My Projects</span>
-    <h2 class="sec-title">Featured <span class="grad">projects</span></h2>
-  </div>
-  <div class="proj-grid">
-    <div class="proj-card reveal">
-      <div class="proj-top"><div class="proj-icon">📚</div><a class="proj-link" href="https://github.com/MostafaRabea1212/mini-rag" target="_blank" rel="noopener">GitHub ↗</a></div>
-      <h3>Mini RAG System</h3>
-      <p>Production-oriented RAG backend with FastAPI — async document ingestion (PDF/TXT), Qdrant semantic search, and context-aware Q&amp;A with a modular LLM provider architecture (OpenAI, Groq, Cohere, local) and multilingual Arabic/English prompt templates.</p>
-      <div class="proj-tags"><span class="tag">FastAPI</span><span class="tag">Qdrant</span><span class="tag">MongoDB</span><span class="tag">RAG</span><span class="tag">LangChain</span><span class="tag">Docker</span></div>
-      <div class="proj-stack">Python · FastAPI · MongoDB · Motor · Qdrant · OpenAI · Groq · Cohere · AsyncIO</div>
-    </div>
-    <div class="proj-card reveal">
-      <div class="proj-top"><div class="proj-icon">🗞️</div><a class="proj-link" href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener">Colab ↗</a></div>
-      <h3>Arabic News LLM Fine-Tuning &amp; Serving</h3>
-      <p>End-to-end fine-tuning of Qwen2.5-1.5B-Instruct with LoRA (rank 64) via LLaMA-Factory on ~2,700 synthetic SFT samples generated with GPT-OSS-120B — trained with BF16, cosine LR and W&amp;B tracking, then served with vLLM's OpenAI-compatible API.</p>
-      <div class="proj-tags"><span class="tag">PyTorch</span><span class="tag">Qwen2.5</span><span class="tag">LoRA</span><span class="tag">vLLM</span><span class="tag">W&amp;B</span></div>
-      <div class="proj-stack">Python · PyTorch · Hugging Face · LLaMA-Factory · SFT · Groq · CUDA</div>
-    </div>
-    <div class="proj-card reveal">
-      <div class="proj-top"><div class="proj-icon">🎥</div><a class="proj-link" href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener">GitHub ↗</a></div>
-      <h3>Real-Time Object Detection &amp; Tracking</h3>
-      <p>Real-time detection and multi-object tracking with YOLO26 &amp; OpenCV for webcam and video streams. Fine-tuned on a custom emotion dataset, compared ByteTrack / BoT-SORT / DeepOCSORT, with persistent track IDs, trajectories and multithreaded pipelines.</p>
-      <div class="proj-tags"><span class="tag">YOLO26</span><span class="tag">OpenCV</span><span class="tag">Tracking</span><span class="tag">Segmentation</span><span class="tag">Pose Estimation</span></div>
-      <div class="proj-stack">Python · Ultralytics · PyTorch · ByteTrack · BoT-SORT · CUDA</div>
-    </div>
-  </div>
-</section>
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle Light or Dark Theme" title="Toggle Theme">
+          <svg class="moon-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="sun-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
 
-<section id="education">
-  <div class="reveal">
-    <span class="sec-tag">Education &amp; Certifications</span>
-    <h2 class="sec-title">Background &amp; <span class="grad">certifications</span></h2>
-  </div>
-  <div class="ec-grid">
-    <div class="ec-card reveal">
-      <span class="date">2023 — 2027 (Expected)</span>
-      <h3>B.Sc. in Artificial Intelligence</h3>
-      <p>Faculty of Computers and Artificial Intelligence, Minia National University — AI Specialization.</p>
+        <button class="burger" id="burgerBtn" type="button" aria-label="Toggle mobile menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </div>
-    <div class="ec-card reveal">
-      <h3 style="margin-top:0">Certifications 🏅</h3>
-      <div class="cert-list">
-        <div class="cert-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e0c6" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Machine Learning Specialization</strong> — DeepLearning.AI / Andrew Ng</span></div>
-        <div class="cert-item"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#00e0c6" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg><span><strong>Deep Learning Specialization</strong> — DeepLearning.AI / Andrew Ng</span></div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <nav class="mobile-nav">
+      <a href="#about" class="mobile-link">About</a>
+      <a href="#pipeline" class="mobile-link">Architecture</a>
+      <a href="#projects" class="mobile-link">Projects</a>
+      <a href="#skills" class="mobile-link">Stack</a>
+      <a href="#terminal" class="mobile-link">Interactive Shell</a>
+      <a href="#education" class="mobile-link">Education</a>
+      <a href="#contact" class="mobile-link">Contact</a>
+    </nav>
+  </div>
+
+  <main id="top">
+    <!-- ===================================================================
+         HERO SECTION — Centered Editorial Header + Interactive Shonen Hero
+         =================================================================== -->
+    <section class="hero">
+      <div class="container hero-layout">
+        <div class="hero-header reveal">
+          <div class="status-pill">
+            <span class="pulse-dot"></span>
+            <span>Open to AI / ML Internships &amp; Engineering Collaborations</span>
+          </div>
+
+          <h1 class="hero-title">
+            Mostafa <span class="gradient-text">Rabea Shabaan</span>
+          </h1>
+
+          <div class="hero-role-row mono">
+            <span class="role-prefix">AI &amp; Agentic Systems Engineer</span>
+            <span class="role-sep">·</span>
+            <span class="typewriter-wrap">
+              <span id="typewriter"></span><span class="caret">|</span>
+            </span>
+          </div>
+
+          <p class="hero-lead">
+            Designing production-ready <strong>Multi-Agent Workflows (LangChain &amp; LangGraph)</strong>,
+            <strong>bilingual Arabic/English RAG backends</strong>, and <strong>LoRA Fine-Tuned LLMs served with vLLM</strong> —
+            engineered cleanly from data pipelines to containerized APIs.
+          </p>
+        </div>
+
+        <!-- CENTERPIECE INTERACTIVE ANIME CHARACTER (Follows Mouse + Eye Tracking + Energy Aura) -->
+        <div class="character-stage reveal" id="characterStage" data-delay="80">
+          <!-- Orbiting Tech Chips -->
+          <div class="orbit-chip orbit-1 mono">LangGraph</div>
+          <div class="orbit-chip orbit-2 mono">Qdrant RAG</div>
+          <div class="orbit-chip orbit-3 mono">LoRA · vLLM</div>
+          <div class="orbit-chip orbit-4 mono">FastAPI</div>
+          <div class="orbit-chip orbit-5 mono">PyTorch</div>
+          <div class="orbit-chip orbit-6 mono">Docker</div>
+
+          <!-- Interactive Speech Bubble -->
+          <div class="speech-bubble mono" id="speechBubble" aria-live="polite">
+            Move your mouse — or click me to power up! ⚡
+          </div>
+
+          <!-- Animated Character Wrapper (3D Parallax + Hover Charge) -->
+          <div class="hero-avatar-wrap" id="heroAvatarWrap" role="button" tabindex="0" aria-label="Interactive animated character — click to trigger energy aura">
+            <div class="aura-ring aura-ring-1"></div>
+            <div class="aura-ring aura-ring-2"></div>
+            <div class="aura-burst" id="auraBurst"></div>
+
+            <!-- Layered Custom Vector Shonen Adventurer (Gon-inspired green/gold spiky hair hero) -->
+            <svg class="shonen-svg" id="shonenSvg" viewBox="0 0 320 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated spiky-haired shonen AI explorer character">
+              <defs>
+                <radialGradient id="auraGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#10b981" stop-opacity="0.34"/>
+                  <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.14"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="hairGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#064e3b"/>
+                  <stop offset="48%" stop-color="#0f2922"/>
+                  <stop offset="100%" stop-color="#047857"/>
+                </linearGradient>
+                <linearGradient id="hairTip" x1="50%" y1="0%" x2="50%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981"/>
+                  <stop offset="100%" stop-color="#064e3b"/>
+                </linearGradient>
+                <linearGradient id="jacketGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#10b981"/>
+                  <stop offset="100%" stop-color="#047857"/>
+                </linearGradient>
+                <linearGradient id="trimGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#fb923c"/>
+                </linearGradient>
+                <linearGradient id="skinGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ffe4c9"/>
+                  <stop offset="100%" stop-color="#f7c8a0"/>
+                </linearGradient>
+                <radialGradient id="energyOrb" cx="40%" cy="35%" r="60%">
+                  <stop offset="0%" stop-color="#fef08a"/>
+                  <stop offset="45%" stop-color="#f59e0b"/>
+                  <stop offset="100%" stop-color="#10b981" stop-opacity="0.2"/>
+                </radialGradient>
+                <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.14"/>
+                </filter>
+              </defs>
+
+              <!-- Ambient Aura Backdrop -->
+              <circle cx="160" cy="175" r="138" fill="url(#auraGlow)" class="svg-aura-circle"/>
+
+              <!-- Floating Ground Shadow -->
+              <ellipse cx="160" cy="316" rx="72" ry="11" fill="rgba(15, 23, 42, 0.12)" class="svg-shadow"/>
+
+              <!-- Whole Floating Body Group -->
+              <g class="char-float" filter="url(#softShadow)">
+                <!-- Torso & Jacket Layer (Parallax Layer 1) -->
+                <g id="charBody">
+                  <!-- Backpack straps -->
+                  <path d="M114 218 L104 282 L124 286 L132 224 Z" fill="#b45309"/>
+                  <path d="M206 218 L216 282 L196 286 L188 224 Z" fill="#b45309"/>
+
+                  <!-- Green Adventure Jacket -->
+                  <path d="M108 222 C112 204 134 198 160 198 C186 198 208 204 212 222 L222 292 C222 300 214 304 202 304 L118 304 C106 304 98 300 98 292 Z" fill="url(#jacketGrad)" stroke="#064e3b" stroke-width="2.5"/>
+
+                  <!-- White Inner Tee & Collar -->
+                  <path d="M140 202 L160 236 L180 202 Z" fill="#ffffff"/>
+                  <path d="M126 202 L144 242 L132 246 L114 210 Z" fill="#059669" stroke="#064e3b" stroke-width="2"/>
+                  <path d="M194 202 L176 242 L188 246 L206 210 Z" fill="#059669" stroke="#064e3b" stroke-width="2"/>
+
+                  <!-- Warm Gold-Orange Jacket Trim & Zipper -->
+                  <path d="M103 292 L217 292 L215 301 L105 301 Z" fill="url(#trimGrad)"/>
+                  <line x1="160" y1="234" x2="160" y2="294" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round"/>
+
+                  <!-- Left Arm (Waving / Resting) -->
+                  <g id="charArmLeft" class="char-arm-left">
+                    <path d="M108 224 C86 232 76 254 84 274 C88 283 100 282 106 273 L116 246 Z" fill="url(#jacketGrad)" stroke="#064e3b" stroke-width="2.5"/>
+                    <circle cx="88" cy="274" r="11" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
+                  </g>
+
+                  <!-- Right Arm Holding Glowing AI Energy Orb -->
+                  <g id="charArmRight" class="char-arm-right">
+                    <path d="M212 224 C236 228 248 216 254 198 C258 188 246 182 238 190 L214 212 Z" fill="url(#jacketGrad)" stroke="#064e3b" stroke-width="2.5"/>
+                    <circle cx="250" cy="192" r="11" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
+                    <!-- Nen-style Golden-Emerald Energy Orb -->
+                    <circle cx="255" cy="166" r="18" fill="url(#energyOrb)" class="energy-orb"/>
+                    <circle cx="255" cy="166" r="8" fill="#fef9c3" class="energy-core"/>
+                  </g>
+
+                  <!-- Neck -->
+                  <rect x="148" y="182" width="24" height="24" rx="10" fill="url(#skinGrad)"/>
+                  <path d="M148 190 Q160 198 172 190" fill="none" stroke="rgba(180,83,9,0.22)" stroke-width="3"/>
+                </g>
+
+                <!-- Head & Dynamic Hair Layer (Parallax Layer 2) -->
+                <g id="charHead">
+                  <!-- Iconic Tall Spiky Shonen Hair (Back & Crown Spikes) -->
+                  <path d="
+                    M95 138
+                    L76 112 L100 110
+                    L82 68 L116 86
+                    L118 28 L146 68
+                    L160 12 L176 68
+                    L204 28 L204 86
+                    L238 68 L220 110
+                    L244 112 L225 138
+                    C224 166 210 184 160 186
+                    C110 184 96 166 95 138 Z"
+                    fill="url(#hairGrad)" stroke="#042f2e" stroke-width="2.5" stroke-linejoin="round"/>
+
+                  <!-- Emerald Highlight Tips on Spikes -->
+                  <path d="M160 15 L152 46 L160 38 L168 46 Z" fill="url(#hairTip)" opacity="0.9"/>
+                  <path d="M119 31 L118 58 L127 50 L135 59 Z" fill="url(#hairTip)" opacity="0.85"/>
+                  <path d="M203 31 L187 59 L195 50 L204 58 Z" fill="url(#hairTip)" opacity="0.85"/>
+
+                  <!-- Ears -->
+                  <ellipse cx="106" cy="144" rx="9" ry="13" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
+                  <ellipse cx="214" cy="144" rx="9" ry="13" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
+
+                  <!-- Face Shape -->
+                  <path d="M110 122 C110 98 210 98 210 122 C212 154 198 188 160 192 C122 188 108 154 110 122 Z" fill="url(#skinGrad)" stroke="#c28e64" stroke-width="2"/>
+
+                  <!-- Front Bangs -->
+                  <path d="M108 126 C116 104 134 94 160 94 C186 94 204 104 212 126 L200 112 L188 128 L175 108 L160 129 L145 108 L132 128 L120 112 Z" fill="url(#hairGrad)" stroke="#042f2e" stroke-width="2" stroke-linejoin="round"/>
+
+                  <!-- Expressive Eyebrows -->
+                  <path d="M124 128 Q138 122 148 128" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round"/>
+                  <path d="M172 128 Q182 122 196 128" fill="none" stroke="#064e3b" stroke-width="3.4" stroke-linecap="round"/>
+
+                  <!-- Eyes Container (Track Mouse Cursor Live!) -->
+                  <g class="char-eyes">
+                    <!-- Left Eye White -->
+                    <ellipse cx="137" cy="145" rx="13" ry="15" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    <!-- Right Eye White -->
+                    <ellipse cx="183" cy="145" rx="13" ry="15" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+
+                    <!-- Left Pupil Group (Moves with Cursor) -->
+                    <g id="pupilLeft">
+                      <ellipse cx="137" cy="146" rx="7.5" ry="9.5" fill="#451a03"/>
+                      <ellipse cx="137" cy="147" rx="4.5" ry="6" fill="#0f172a"/>
+                      <circle cx="134" cy="141" r="3" fill="#ffffff"/>
+                      <circle cx="140" cy="150" r="1.4" fill="#fde68a"/>
+                    </g>
+
+                    <!-- Right Pupil Group (Moves with Cursor) -->
+                    <g id="pupilRight">
+                      <ellipse cx="183" cy="146" rx="7.5" ry="9.5" fill="#451a03"/>
+                      <ellipse cx="183" cy="147" rx="4.5" ry="6" fill="#0f172a"/>
+                      <circle cx="180" cy="141" r="3" fill="#ffffff"/>
+                      <circle cx="186" cy="150" r="1.4" fill="#fde68a"/>
+                    </g>
+
+                    <!-- Subtle Blink Eyelids -->
+                    <rect x="122" y="128" width="30" height="34" rx="12" fill="url(#skinGrad)" class="eyelid"/>
+                    <rect x="168" y="128" width="30" height="34" rx="12" fill="url(#skinGrad)" class="eyelid"/>
+                  </g>
+
+                  <!-- Soft Rosy Cheeks -->
+                  <ellipse cx="122" cy="161" rx="7" ry="3.8" fill="#fb7185" opacity="0.32"/>
+                  <ellipse cx="198" cy="161" rx="7" ry="3.8" fill="#fb7185" opacity="0.32"/>
+
+                  <!-- Nose -->
+                  <path d="M160 154 L158 161 L162 162" fill="none" stroke="#c28e64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                  <!-- Confident Smile -->
+                  <path id="charMouth" d="M147 171 Q160 182 173 171" fill="none" stroke="#7c2d12" stroke-width="2.8" stroke-linecap="round"/>
+                </g>
+
+                <!-- Floating Sparkle Particles around Character -->
+                <g class="char-sparkles">
+                  <circle cx="74" cy="150" r="4" fill="#10b981"/>
+                  <circle cx="248" cy="112" r="3.5" fill="#f59e0b"/>
+                  <circle cx="96" cy="70" r="3" fill="#2563eb"/>
+                  <circle cx="234" cy="248" r="3.5" fill="#10b981"/>
+                </g>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Primary Action Bar Below Centerpiece -->
+        <div class="hero-actions-bar reveal" data-delay="140">
+          <a href="#projects" class="btn btn-primary magnetic">
+            <span>Explore AI Projects</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </a>
+          <a href="#pipeline" class="btn btn-secondary magnetic">
+            <span>Run Architecture Simulator</span>
+          </a>
+          <a href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener noreferrer" class="btn btn-outline magnetic">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.6.5.5 5.6.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.6 18.4.5 12 .5z"/></svg>
+            <span>GitHub Profile</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Marquee Strip -->
+    <section class="marquee-band" aria-label="Core AI Stack">
+      <div class="marquee-track">
+        <div class="marquee-items mono">
+          <span>Python</span><span>PyTorch</span><span>LangChain</span><span>LangGraph</span>
+          <span>Production RAG</span><span>FastAPI</span><span>Qdrant</span><span>MongoDB</span>
+          <span>LoRA / PEFT</span><span>LLaMA-Factory</span><span>vLLM</span><span>Hugging Face</span>
+          <span>Pydantic</span><span>AsyncIO</span><span>BPE Tokenization</span><span>Docker</span>
+          <span>Weights &amp; Biases</span><span>Prompt Engineering</span>
+        </div>
+        <div class="marquee-items mono" aria-hidden="true">
+          <span>Python</span><span>PyTorch</span><span>LangChain</span><span>LangGraph</span>
+          <span>Production RAG</span><span>FastAPI</span><span>Qdrant</span><span>MongoDB</span>
+          <span>LoRA / PEFT</span><span>LLaMA-Factory</span><span>vLLM</span><span>Hugging Face</span>
+          <span>Pydantic</span><span>AsyncIO</span><span>BPE Tokenization</span><span>Docker</span>
+          <span>Weights &amp; Biases</span><span>Prompt Engineering</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         01. ABOUT & ENGINEERING PRINCIPLES (BENTO GRID)
+         =================================================================== -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow mono">01 / ABOUT &amp; CRAFT</span>
+          <h2>Building Reliable <span class="gradient-text">Generative &amp; Agentic AI</span></h2>
+          <p class="section-sub">Combining strong ML fundamentals with clean backend architecture and evaluation-driven delivery.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="card bento-wide spotlight-card reveal">
+            <span class="pill-tag mono">ENGINEERING PROFILE</span>
+            <h3>From First-Principles NLP to Production Agentic Systems</h3>
+            <p>
+              I'm an <strong>Artificial Intelligence undergraduate</strong> at the Faculty of Computers and Artificial Intelligence,
+              <strong>Minia National University</strong> (Expected 2027), specializing in <strong>LLMs, Agentic AI, and RAG Systems</strong>.
+            </p>
+            <p>
+              Rather than treating AI as black-box API glue, I build from the ground up: implementing <strong>Byte Pair Encoding</strong> from scratch,
+              fine-tuning <strong>Qwen2.5-1.5B with LoRA</strong> on Arabic SFT datasets, orchestrating stateful <strong>LangGraph multi-agent pipelines</strong>
+              with human-in-the-loop guardrails, and serving bilingual RAG systems via <strong>FastAPI, Qdrant, MongoDB, and Docker</strong>.
+            </p>
+          </article>
+
+          <article class="card stat-card spotlight-card reveal" data-delay="60">
+            <div class="stat-num gradient-text" data-count="9" data-suffix="+">0</div>
+            <div class="stat-title">Open-Source AI Repos</div>
+            <div class="stat-meta mono">LangGraph · RAG · BPE · PyTorch</div>
+          </article>
+
+          <article class="card stat-card spotlight-card reveal" data-delay="100">
+            <div class="stat-num gradient-text" data-count="2700" data-suffix="+">0</div>
+            <div class="stat-title">Arabic SFT Samples</div>
+            <div class="stat-meta mono">Qwen2.5 · LoRA r=64 · vLLM</div>
+          </article>
+
+          <article class="card stat-card spotlight-card reveal" data-delay="140">
+            <div class="stat-num gradient-text" data-count="12" data-suffix="+">0</div>
+            <div class="stat-title">LangGraph Workflows</div>
+            <div class="stat-meta mono">HITL · Persistence · Subgraphs</div>
+          </article>
+
+          <article class="card bento-wide spotlight-card reveal" data-delay="180">
+            <span class="pill-tag mono">FLAGSHIP GRADUATION PROJECT</span>
+            <h3>AI Defense Committee</h3>
+            <p>
+              Architecting an AI-driven multi-agent academic defense and project evaluation system — synthesizing structured document analysis,
+              adversarial critique agents, and verifiable scoring rubrics.
+            </p>
+            <div class="principles-row mono">
+              <span>✓ Async-First APIs</span>
+              <span>✓ Pydantic Schemas</span>
+              <span>✓ Eval-Driven Loops</span>
+              <span>✓ Dockerized Serving</span>
+            </div>
+            <a href="https://github.com/MostafaRabea1212/Graduation-project" target="_blank" rel="noopener noreferrer" class="text-link mono">
+              Read Graduation Documentation →
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         02. LIVE INTERACTIVE ARCHITECTURE SIMULATOR
+         =================================================================== -->
+    <section class="section section-tinted" id="pipeline">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow mono">02 / LIVE SYSTEM ARCHITECTURE</span>
+          <h2>Interactive <span class="gradient-text">Agentic RAG Simulator</span></h2>
+          <p class="section-sub">Select a real system I've engineered to trace data packets, stages, latency, and token metrics in real time.</p>
+        </div>
+
+        <div class="card pipeline-shell spotlight-card reveal">
+          <div class="scenario-tabs">
+            <button class="scenario-btn active" type="button" data-scenario="rag">
+              <span class="scenario-kicker mono">MINI-RAG BACKEND</span>
+              <strong>Bilingual Arabic / English Document Q&amp;A</strong>
+            </button>
+            <button class="scenario-btn" type="button" data-scenario="agents">
+              <span class="scenario-kicker mono">LANGCHAIN + LANGGRAPH</span>
+              <strong>Autonomous Multi-Agent Research &amp; Eval</strong>
+            </button>
+            <button class="scenario-btn" type="button" data-scenario="finetune">
+              <span class="scenario-kicker mono">LORA + VLLM</span>
+              <strong>Fine-Tuned Qwen2.5-1.5B Arabic Serving</strong>
+            </button>
+          </div>
+
+          <div class="pipeline-stage-row">
+            <div class="pipe-node" data-step="0">
+              <div class="pipe-num mono">01</div>
+              <div class="pipe-name">API Ingestion</div>
+              <div class="pipe-tech mono">FastAPI · AsyncIO</div>
+            </div>
+            <div class="pipe-wire" data-conn="0"><span class="pipe-signal"></span></div>
+
+            <div class="pipe-node" data-step="1">
+              <div class="pipe-num mono">02</div>
+              <div class="pipe-name">BPE &amp; Embed</div>
+              <div class="pipe-tech mono">Tokenizer · Vectors</div>
+            </div>
+            <div class="pipe-wire" data-conn="1"><span class="pipe-signal"></span></div>
+
+            <div class="pipe-node" data-step="2">
+              <div class="pipe-num mono">03</div>
+              <div class="pipe-name">Vector Search</div>
+              <div class="pipe-tech mono">Qdrant · MongoDB</div>
+            </div>
+            <div class="pipe-wire" data-conn="2"><span class="pipe-signal"></span></div>
+
+            <div class="pipe-node" data-step="3">
+              <div class="pipe-num mono">04</div>
+              <div class="pipe-name">Agent Router</div>
+              <div class="pipe-tech mono">LangGraph · Pydantic</div>
+            </div>
+            <div class="pipe-wire" data-conn="3"><span class="pipe-signal"></span></div>
+
+            <div class="pipe-node" data-step="4">
+              <div class="pipe-num mono">05</div>
+              <div class="pipe-name">Serve &amp; Verify</div>
+              <div class="pipe-tech mono">vLLM · Guardrails</div>
+            </div>
+          </div>
+
+          <div class="telemetry-box">
+            <div class="telemetry-meta mono">
+              <span id="pipeStatus">STATUS: READY</span>
+              <span id="pipeLatency">LATENCY: —</span>
+              <span id="pipeTokens">TOKENS: —</span>
+              <button class="replay-btn mono" id="replayPipeline" type="button">↻ Replay Trace</button>
+            </div>
+            <div class="telemetry-body" id="pipeOutput">
+              Select a scenario above to run the architecture trace.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         03. FEATURED PROJECTS (100% GenAI / Agentic / RAG / NLP / DL — ZERO CV)
+         =================================================================== -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow mono">03 / SELECTED ENGINEERING WORK</span>
+          <h2>Projects &amp; <span class="gradient-text">Open-Source Systems</span></h2>
+          <p class="section-sub">Filter by domain, hover for 3D depth, or open <strong>Architecture</strong> to inspect design decisions.</p>
+        </div>
+
+        <div class="filter-bar reveal" role="tablist" aria-label="Filter projects by category">
+          <button class="filter-btn active" type="button" data-filter="all">All (7)</button>
+          <button class="filter-btn" type="button" data-filter="agentic">Agentic AI</button>
+          <button class="filter-btn" type="button" data-filter="rag">RAG &amp; LLM Serving</button>
+          <button class="filter-btn" type="button" data-filter="dl">NLP &amp; Deep Learning</button>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         04. TECHNICAL STACK
+         =================================================================== -->
+    <section class="section section-tinted" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow mono">04 / TECHNICAL ARSENAL</span>
+          <h2>Core Stack &amp; <span class="gradient-text">Specializations</span></h2>
+        </div>
+
+        <div class="skills-grid">
+          <article class="card skill-card spotlight-card reveal">
+            <div class="skill-head">
+              <span class="skill-badge mono">01</span>
+              <h3>Generative AI &amp; Agentic Systems</h3>
+            </div>
+            <div class="skill-pills">
+              <span>LangChain</span><span>LangGraph</span><span>Multi-Agent Orchestration</span>
+              <span>Production RAG</span><span>Prompt Engineering</span><span>Human-in-the-Loop (HITL)</span>
+              <span>LLM Guardrails</span><span>Conversation Memory</span><span>Structured Outputs</span>
+            </div>
+          </article>
+
+          <article class="card skill-card spotlight-card reveal" data-delay="60">
+            <div class="skill-head">
+              <span class="skill-badge mono">02</span>
+              <h3>LLM Fine-Tuning, NLP &amp; Deep Learning</h3>
+            </div>
+            <div class="skill-pills">
+              <span>PyTorch</span><span>Hugging Face Transformers</span><span>LLaMA-Factory</span>
+              <span>LoRA / PEFT</span><span>Supervised Fine-Tuning (SFT)</span><span>vLLM Inference</span>
+              <span>BPE Tokenization</span><span>TensorFlow &amp; Keras</span><span>scikit-learn</span>
+            </div>
+          </article>
+
+          <article class="card skill-card spotlight-card reveal" data-delay="120">
+            <div class="skill-head">
+              <span class="skill-badge mono">03</span>
+              <h3>Backend APIs, Vector DBs &amp; MLOps</h3>
+            </div>
+            <div class="skill-pills">
+              <span>FastAPI</span><span>Pydantic</span><span>AsyncIO</span>
+              <span>Uvicorn</span><span>Qdrant</span><span>Chroma</span>
+              <span>MongoDB &amp; Motor</span><span>Docker</span><span>Weights &amp; Biases</span>
+              <span>Postman</span><span>Git &amp; GitHub</span>
+            </div>
+          </article>
+
+          <article class="card skill-card spotlight-card reveal" data-delay="180">
+            <div class="skill-head">
+              <span class="skill-badge mono">04</span>
+              <h3>Programming &amp; Data Foundations</h3>
+            </div>
+            <div class="skill-pills">
+              <span>Python</span><span>C++</span><span>Data Structures &amp; Algorithms</span>
+              <span>Problem Solving</span><span>NumPy</span><span>Pandas</span>
+              <span>Matplotlib</span><span>Linux / Ubuntu</span><span>System Architecture</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         05. INTERACTIVE DEVELOPER SHELL
+         =================================================================== -->
+    <section class="section" id="terminal">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow mono">05 / INTERACTIVE CONSOLE</span>
+          <h2>Query My Profile <span class="gradient-text">Like an Engineer</span></h2>
+          <p class="section-sub">Click a quick command or type directly — supports <code>whoami</code>, <code>projects</code>, <code>stack</code>, <code>education</code>, <code>contact</code>, <code>theme</code>, and <code>help</code>.</p>
+        </div>
+
+        <div class="card terminal-shell spotlight-card reveal">
+          <div class="terminal-bar">
+            <div class="terminal-dots">
+              <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+            </div>
+            <span class="terminal-title mono">mostafa@ai-engineering: ~/portfolio</span>
+            <button class="term-clear mono" id="termClearBtn" type="button">clear</button>
+          </div>
+
+          <div class="terminal-body mono" id="terminalOutput" role="log" aria-live="polite">
+            <div class="term-line term-muted"># Welcome to Mostafa's interactive AI portfolio console.</div>
+            <div class="term-line"><span class="term-prompt">mostafa@ai:~$</span> <span class="term-cmd">whoami</span></div>
+            <div class="term-line term-out">Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer (Egypt)</div>
+            <div class="term-line term-out">Focus: LangGraph · LangChain · Production RAG · LoRA Fine-Tuning · vLLM · FastAPI</div>
+          </div>
+
+          <div class="terminal-chips">
+            <button class="term-chip mono" type="button" data-cmd="projects">projects</button>
+            <button class="term-chip mono" type="button" data-cmd="stack">stack</button>
+            <button class="term-chip mono" type="button" data-cmd="rag-demo">rag-demo</button>
+            <button class="term-chip mono" type="button" data-cmd="education">education</button>
+            <button class="term-chip mono" type="button" data-cmd="contact">contact</button>
+            <button class="term-chip mono" type="button" data-cmd="help">help</button>
+          </div>
+
+          <form class="terminal-input-row mono" id="terminalForm" autocomplete="off">
+            <label for="terminalInput" class="term-prompt">mostafa@ai:~$</label>
+            <input id="terminalInput" type="text" placeholder="Type a command and press Enter..." spellcheck="false" />
+            <button type="submit" class="term-run" aria-label="Execute command">Run ↵</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         06. EDUCATION & CERTIFICATIONS
+         =================================================================== -->
+    <section class="section section-tinted" id="education">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow mono">06 / EDUCATION &amp; CERTIFICATIONS</span>
+          <h2>Academic &amp; <span class="gradient-text">Verified Credentials</span></h2>
+        </div>
+
+        <div class="timeline">
+          <article class="card timeline-item spotlight-card reveal">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year mono">2023 — 2027 (Expected)</div>
+            <h3>B.Sc. in Artificial Intelligence</h3>
+            <p class="timeline-org">Faculty of Computers and Artificial Intelligence — Minia National University</p>
+            <p class="timeline-desc">
+              AI Specialization focusing on Machine Learning, Deep Learning, Natural Language Processing,
+              and multi-agent system engineering — culminating in the <strong>AI Defense Committee</strong> graduation project.
+            </p>
+          </article>
+
+          <article class="card timeline-item spotlight-card reveal" data-delay="70">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year mono">CERTIFICATION</div>
+            <h3>Deep Learning Specialization</h3>
+            <p class="timeline-org">DeepLearning.AI — Andrew Ng</p>
+            <p class="timeline-desc">
+              Neural Networks, Optimization, Regularization, Sequence Models, Attention Mechanisms, and Transformer foundations.
+            </p>
+          </article>
+
+          <article class="card timeline-item spotlight-card reveal" data-delay="140">
+            <div class="timeline-dot"></div>
+            <div class="timeline-year mono">CERTIFICATION</div>
+            <h3>Machine Learning Specialization</h3>
+            <p class="timeline-org">DeepLearning.AI &amp; Stanford Online — Andrew Ng</p>
+            <p class="timeline-desc">
+              Supervised &amp; Unsupervised Learning, Recommender Systems, and Reinforcement Learning foundations.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         07. CONTACT HUB
+         =================================================================== -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="card contact-shell spotlight-card reveal">
+          <span class="eyebrow mono">07 / GET IN TOUCH</span>
+          <h2>Let's Ship Something <span class="gradient-text">Intelligent</span></h2>
+          <p class="section-sub">
+            Available for AI / ML internships, Agentic AI &amp; RAG backend engineering, and open-source collaboration.
+          </p>
+
+          <div class="contact-grid">
+            <button class="contact-card" type="button" data-copy="mostafa6m666@gmail.com">
+              <span class="contact-ico">✉️</span>
+              <span class="contact-copy">
+                <strong>Email (Click to Copy)</strong>
+                <span class="mono">mostafa6m666@gmail.com</span>
+              </span>
+            </button>
+
+            <a class="contact-card" href="https://wa.me/201032237270" target="_blank" rel="noopener noreferrer">
+              <span class="contact-ico">💬</span>
+              <span class="contact-copy">
+                <strong>WhatsApp</strong>
+                <span class="mono">+20 103 223 7270</span>
+              </span>
+            </a>
+
+            <a class="contact-card" href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener noreferrer">
+              <span class="contact-ico">🐙</span>
+              <span class="contact-copy">
+                <strong>GitHub</strong>
+                <span class="mono">@MostafaRabea1212</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner mono">
+      <span>© 2026 Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer</span>
+      <span>Egypt 🇪🇬 · Press <kbd>Ctrl+K</kbd> for Command Palette</span>
+    </div>
+  </footer>
+
+  <!-- Project Architecture Modal -->
+  <div class="modal-backdrop" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close modal">✕</button>
+      <div class="modal-badge mono" id="modalCategory"></div>
+      <h3 id="modalTitle"></h3>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-section">
+        <h4 class="mono">System Design &amp; Technical Highlights</h4>
+        <ul id="modalHighlights"></ul>
+      </div>
+      <div class="modal-tags mono" id="modalTags"></div>
+      <div class="modal-footer">
+        <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+          <span>View Repository on GitHub ↗</span>
+        </a>
       </div>
     </div>
   </div>
-</section>
 
-<section id="contact">
-  <div class="contact-box reveal">
-    <span class="sec-tag">Get In Touch</span>
-    <h2>Let's build something <span style="color:#b7a6ff">intelligent</span> together</h2>
-    <p>Open to internships, freelance AI/ML projects, and collaboration. My inbox is always open — I'll get back to you as soon as I can.</p>
-    <div class="contact-chips">
-      <a class="chip" href="mailto:mostafa6m666@gmail.com"><svg viewBox="0 0 24 24"><path d="M2 4h20a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zm10 8.7L3.6 6h16.8L12 12.7z"/></svg>mostafa6m666@gmail.com</a>
-      <a class="chip" href="tel:+201032237270"><svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>+20 103 223 7270</a>
-      <a class="chip" href="https://www.linkedin.com/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4.98 3.5C4.98 4.88 3.87 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1s2.48 1.12 2.48 2.5zM.24 8.16h4.52V23H.24V8.16zM8.34 8.16h4.33v2.03h.06c.6-1.14 2.08-2.34 4.28-2.34 4.57 0 5.41 3.01 5.41 6.92V23h-4.51v-7.2c0-1.72-.03-3.93-2.4-3.93-2.4 0-2.77 1.87-2.77 3.8V23H8.34V8.16z"/></svg>LinkedIn</a>
-      <a class="chip" href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5C5.6.5.5 5.6.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C16.3 4.7 17.3 5 17.3 5c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .4.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.6 18.4.5 12 .5z"/></svg>GitHub</a>
-      <a class="chip" href="https://wa.me/201032237270" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 .5C5.7.5.6 5.6.6 11.9c0 2 .5 4 1.5 5.7L.5 23.5l6.1-1.6a11.4 11.4 0 0 0 5.4 1.4c6.3 0 11.4-5.1 11.4-11.4S18.3.5 12 .5zm5.2 13.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.8-.8-1.4-1.7-1.6-2-.2-.3 0-.4.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2 1 2.9.8 3.3.8.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.4z"/></svg>WhatsApp · MostafaRabea276</a>
+  <!-- Command Palette (Ctrl + K) -->
+  <div class="modal-backdrop" id="cmdModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-panel">
+      <div class="cmd-input-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="cmdInput" type="text" placeholder="Jump to section, open repo, toggle theme, copy email..." autocomplete="off" />
+        <kbd>ESC</kbd>
+      </div>
+      <div class="cmd-list" id="cmdList" role="listbox"></div>
     </div>
   </div>
-</section>
 
-<footer>Designed &amp; built by <span class="mono">Mostafa Rabea</span> © 2026 — Cairo, Egypt 🇪🇬</footer>
+  <!-- Toast -->
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-// typing effect
-const phrases = ["RAG Systems 🧩","LLM Fine-Tuning ✨","Computer Vision 👁️","GenAI Applications 🚀","End-to-End ML Pipelines ⚙️"];
-const typedEl = document.getElementById('typed');
-let pi=0, ci=0, deleting=false;
-function type(){
-  const cur = phrases[pi];
-  typedEl.textContent = cur.slice(0, ci);
-  if(!deleting){
-    if(ci < cur.length){ ci++; setTimeout(type, 70); }
-    else { deleting = true; setTimeout(type, 1600); }
-  } else {
-    if(ci > 0){ ci--; setTimeout(type, 38); }
-    else { deleting = false; pi = (pi+1) % phrases.length; setTimeout(type, 350); }
-  }
-}
-type();
-
-// skills marquee
-const skills = ["Python","FastAPI","PyTorch","TensorFlow","Hugging Face","LangChain","LangGraph","Fine-Tuning","Qdrant","MongoDB","YOLO","OpenCV","vLLM","LoRA","Docker","Git","Pandas","NumPy"];
-const mq = document.getElementById('marquee');
-const group = skills.map(s=>`<span class="m-item"><b>${s}</b><span class="m-star">✦</span></span>`).join('');
-mq.innerHTML = group + group;
-
-// scroll reveal
-const io = new IntersectionObserver((entries)=>{
-  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); io.unobserve(e.target); } });
-},{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-
-// mobile menu
-const burger = document.getElementById('burger');
-const navLinks = document.getElementById('navLinks');
-burger.addEventListener('click',()=>{
-  burger.classList.toggle('open');
-  navLinks.classList.toggle('open');
-});
-navLinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{
-  burger.classList.remove('open'); navLinks.classList.remove('open');
-}));
-</script>
+  <script src="app.js"></script>
 </body>
 </html>
