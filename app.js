@@ -2,6 +2,7 @@
   'use strict';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
   const lerp = (a, b, t) => a + (b - a) * t;
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
   const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -29,127 +30,142 @@
   });
 
   /* =========================================================================
-     2. Interactive Hero Constellation Canvas + Subtle 3D Icon Mouse Parallax
+     2. Viewport Visibility Tracker (Only Animate What's Near/On Screen -> 60fps!)
      ========================================================================= */
+  const visibleMap = new WeakMap();
+  const visObserver = 'IntersectionObserver' in window
+    ? new IntersectionObserver(
+        (entries) => entries.forEach((e) => visibleMap.set(e.target, e.isIntersecting)),
+        { rootMargin: '220px 0px 220px 0px' }
+      )
+    : null;
+
+  function trackVis(el, initial = true) {
+    if (!el) return;
+    visibleMap.set(el, initial);
+    visObserver?.observe(el);
+  }
+  const isVis = (el) => !el || visibleMap.get(el) !== false;
+
+  /* =========================================================================
+     3. Interactive Hero Constellation Canvas (Viewport-Culled, Zero Waste)
+     ========================================================================= */
+  const heroSection = document.getElementById('hero-section');
   const canvas = document.getElementById('constellationCanvas');
   const heroStar = document.getElementById('heroStar');
   const heroBolt = document.getElementById('heroBolt');
-  let mouseNorm = { x: 0, y: 0 };
-  let smoothMouse = { x: 0, y: 0 };
+  let cCtx = null;
+  let cW = 0;
+  let cH = 0;
+  let cNodes = [];
+  const mouse = { x: -9999, y: -9999 };
+  const mouseNorm = { x: 0, y: 0 };
+  const smoothMouse = { x: 0, y: 0 };
 
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    let W = 0;
-    let H = 0;
-    let nodes = [];
-    const mouse = { x: -9999, y: -9999 };
+  trackVis(heroSection, true);
 
-    function initCanvas() {
-      const rect = canvas.parentElement.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      W = rect.width;
-      H = rect.height;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function initCanvas() {
+    if (!canvas || !heroSection) return;
+    const rect = heroSection.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    cW = rect.width;
+    cH = rect.height;
+    canvas.width = Math.round(cW * dpr);
+    canvas.height = Math.round(cH * dpr);
+    cCtx = canvas.getContext('2d');
+    cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(28, Math.max(16, Math.floor((W * H) / 45000)));
-      nodes = Array.from({ length: count }, (_, i) => ({
-        x: Math.random() * W,
-        y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.3,
-        vy: (Math.random() - 0.5) * 0.3,
-        r: i % 5 === 0 ? 3.2 : 2.5,
-        coral: i % 5 === 0,
-        ringed: i % 5 === 0 && i % 10 === 0,
-        phase: Math.random() * Math.PI * 2
-      }));
-    }
+    const count = cW < 720 ? 14 : Math.min(24, Math.max(15, Math.floor((cW * cH) / 52000)));
+    cNodes = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * cW,
+      y: Math.random() * cH,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: (Math.random() - 0.5) * 0.28,
+      r: i % 5 === 0 ? 3.1 : 2.4,
+      coral: i % 5 === 0,
+      ringed: i % 5 === 0 && i % 10 === 0,
+      phase: Math.random() * Math.PI * 2
+    }));
+  }
 
-    window.addEventListener('resize', initCanvas);
-    canvas.parentElement.addEventListener('mousemove', (e) => {
-      const r = canvas.getBoundingClientRect();
+  if (heroSection && !isTouchDevice) {
+    heroSection.addEventListener('mousemove', (e) => {
+      const r = heroSection.getBoundingClientRect();
       mouse.x = e.clientX - r.left;
       mouse.y = e.clientY - r.top;
-      mouseNorm.x = (mouse.x / Math.max(1, W) - 0.5) * 2;
-      mouseNorm.y = (mouse.y / Math.max(1, H) - 0.5) * 2;
+      mouseNorm.x = (mouse.x / Math.max(1, cW) - 0.5) * 2;
+      mouseNorm.y = (mouse.y / Math.max(1, cH) - 0.5) * 2;
     }, { passive: true });
-    canvas.parentElement.addEventListener('mouseleave', () => {
-      mouse.x = -9999;
-      mouse.y = -9999;
-      mouseNorm.x = 0;
-      mouseNorm.y = 0;
+    heroSection.addEventListener('mouseleave', () => {
+      mouse.x = -9999; mouse.y = -9999; mouseNorm.x = 0; mouseNorm.y = 0;
     });
+  }
 
-    initCanvas();
+  initCanvas();
 
-    function drawConstellation(t) {
-      ctx.clearRect(0, 0, W, H);
-      const maxDist = 175;
+  function renderHeroFrame(t) {
+    if (!cCtx || !isVis(heroSection)) return;
+    cCtx.clearRect(0, 0, cW, cH);
+    const maxDist = cW < 720 ? 135 : 170;
 
-      for (let i = 0; i < nodes.length; i++) {
-        const n = nodes[i];
-        if (!reducedMotion) {
-          n.x += n.vx;
-          n.y += n.vy;
-          if (n.x < 12 || n.x > W - 12) n.vx *= -1;
-          if (n.y < 12 || n.y > H - 12) n.vy *= -1;
+    for (let i = 0; i < cNodes.length; i++) {
+      const n = cNodes[i];
+      if (!reducedMotion) {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < 10 || n.x > cW - 10) n.vx *= -1;
+        if (n.y < 10 || n.y > cH - 10) n.vy *= -1;
+        if (mouse.x > -900) {
           const dxm = mouse.x - n.x;
           const dym = mouse.y - n.y;
           const dm = Math.hypot(dxm, dym);
-          if (dm < 130 && dm > 1) {
-            n.x -= (dxm / dm) * 0.36;
-            n.y -= (dym / dm) * 0.36;
-          }
-        }
-        for (let j = i + 1; j < nodes.length; j++) {
-          const o = nodes[j];
-          const d = Math.hypot(n.x - o.x, n.y - o.y);
-          if (d < maxDist) {
-            const alpha = (1 - d / maxDist) * 0.14;
-            ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
-            ctx.lineTo(o.x, o.y);
-            ctx.strokeStyle = `rgba(17, 17, 17, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 0.9;
-            ctx.stroke();
+          if (dm < 120 && dm > 1) {
+            n.x -= (dxm / dm) * 0.34;
+            n.y -= (dym / dm) * 0.34;
           }
         }
       }
-
-      for (const n of nodes) {
-        if (n.ringed) {
-          const pulse = 8.5 + Math.sin(t * 0.0024 + n.phase) * 2.6;
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, pulse, 0, Math.PI * 2);
-          ctx.strokeStyle = 'rgba(235, 77, 109, 0.28)';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
+      for (let j = i + 1; j < cNodes.length; j++) {
+        const o = cNodes[j];
+        const d = Math.hypot(n.x - o.x, n.y - o.y);
+        if (d < maxDist) {
+          cCtx.beginPath();
+          cCtx.moveTo(n.x, n.y);
+          cCtx.lineTo(o.x, o.y);
+          cCtx.strokeStyle = `rgba(17,17,17,${((1 - d / maxDist) * 0.13).toFixed(3)})`;
+          cCtx.lineWidth = 0.85;
+          cCtx.stroke();
         }
-        ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = n.coral ? '#eb4d6d' : 'rgba(17, 17, 17, 0.58)';
-        ctx.fill();
       }
-
-      // Smooth float + gentle mouse parallax on 3D chrome hero icons
-      if (!reducedMotion && heroStar && heroBolt) {
-        smoothMouse.x = lerp(smoothMouse.x, mouseNorm.x, 0.06);
-        smoothMouse.y = lerp(smoothMouse.y, mouseNorm.y, 0.06);
-        const fy1 = Math.sin(t * 0.0014) * 7;
-        const fy2 = Math.cos(t * 0.0013) * 8;
-        heroStar.style.transform = `translate3d(${(-smoothMouse.x * 10).toFixed(1)}px, ${(fy1 - smoothMouse.y * 8).toFixed(1)}px, 0) rotate(${(-2 + Math.sin(t * 0.001) * 3).toFixed(2)}deg)`;
-        heroBolt.style.transform = `translate3d(${(smoothMouse.x * 12).toFixed(1)}px, ${(fy2 + smoothMouse.y * 9).toFixed(1)}px, 0) rotate(${(3 + Math.cos(t * 0.0011) * 3).toFixed(2)}deg)`;
-      }
-
-      if (!reducedMotion) requestAnimationFrame(drawConstellation);
     }
-    requestAnimationFrame(drawConstellation);
+
+    for (const n of cNodes) {
+      if (n.ringed) {
+        const pulse = 8 + Math.sin(t * 0.0023 + n.phase) * 2.5;
+        cCtx.beginPath();
+        cCtx.arc(n.x, n.y, pulse, 0, Math.PI * 2);
+        cCtx.strokeStyle = 'rgba(235,77,109,0.28)';
+        cCtx.lineWidth = 1.2;
+        cCtx.stroke();
+      }
+      cCtx.beginPath();
+      cCtx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      cCtx.fillStyle = n.coral ? '#eb4d6d' : 'rgba(17,17,17,0.56)';
+      cCtx.fill();
+    }
+
+    if (!reducedMotion && heroStar && heroBolt) {
+      smoothMouse.x = lerp(smoothMouse.x, mouseNorm.x, 0.06);
+      smoothMouse.y = lerp(smoothMouse.y, mouseNorm.y, 0.06);
+      const fy1 = Math.sin(t * 0.0014) * 6.5;
+      const fy2 = Math.cos(t * 0.0013) * 7.5;
+      heroStar.style.transform = `translate3d(${(-smoothMouse.x * 9).toFixed(1)}px, ${(fy1 - smoothMouse.y * 7).toFixed(1)}px, 0) rotate(${(-2 + Math.sin(t * 0.001) * 3).toFixed(2)}deg)`;
+      heroBolt.style.transform = `translate3d(${(smoothMouse.x * 11).toFixed(1)}px, ${(fy2 + smoothMouse.y * 8).toFixed(1)}px, 0) rotate(${(3 + Math.cos(t * 0.0011) * 3).toFixed(2)}deg)`;
+    }
   }
 
   /* =========================================================================
-     3. SIGNATURE CONTINUOUS 3D 180-DEGREE PORTRAIT FLIP (HERO -> BIO!)
-        Matches Screencast 00:01 -> 00:02 (90° edge-on) -> 00:03 -> 00:04!
+     4. SINGLE CONTINUOUS 3D 180° PORTRAIT FLIP — ACTIVE ON DESKTOP & MOBILE!!
      ========================================================================= */
   const heroBioWrapper = document.getElementById('heroBioWrapper');
   const flyingStage = document.getElementById('flyingPortraitStage');
@@ -157,50 +173,41 @@
   const heroSlot = document.getElementById('heroPortraitSlot');
   const bioSlot = document.getElementById('bioPortraitSlot');
 
-  let slotGeometry = null;
-  let flipCurrentP = 0;
+  trackVis(heroBioWrapper, true);
+
+  let slotGeom = null;
+  let flipCurrentP = -1;
   let flipTargetP = 0;
 
   function measurePortraitSlots() {
-    if (!heroBioWrapper || !heroSlot || !bioSlot || window.innerWidth <= 1024) {
-      slotGeometry = null;
-      return;
-    }
+    if (!heroBioWrapper || !heroSlot || !bioSlot) return;
     const wrapRect = heroBioWrapper.getBoundingClientRect();
     const hRect = heroSlot.getBoundingClientRect();
     const bRect = bioSlot.getBoundingClientRect();
+    const vh = window.innerHeight;
+    const endCenterY = (bRect.top - wrapRect.top) + bRect.height * 0.5;
+    // Flip finishes cleanly right when Bio portrait reaches the visual center of viewport!
+    const scrollSpan = Math.max(260, endCenterY - vh * 0.52);
 
-    slotGeometry = {
-      start: {
-        x: hRect.left - wrapRect.left,
-        y: hRect.top - wrapRect.top,
-        w: hRect.width,
-        h: hRect.height
-      },
-      end: {
-        x: bRect.left - wrapRect.left,
-        y: bRect.top - wrapRect.top,
-        w: bRect.width,
-        h: bRect.height
-      },
-      scrollSpan: Math.max(320, (bRect.top - wrapRect.top) - (window.innerHeight * 0.22))
+    slotGeom = {
+      start: { x: hRect.left - wrapRect.left, y: hRect.top - wrapRect.top, w: hRect.width, h: hRect.height },
+      end: { x: bRect.left - wrapRect.left, y: bRect.top - wrapRect.top, w: bRect.width, h: bRect.height },
+      scrollSpan
     };
   }
 
   function applyPortraitFlip(p) {
-    if (!slotGeometry || !flyingStage || !flyingCard) return;
+    if (!slotGeom || !flyingStage || !flyingCard) return;
     const ep = easeInOutCubic(p);
-    const x = lerp(slotGeometry.start.x, slotGeometry.end.x, ep);
-    const y = lerp(slotGeometry.start.y, slotGeometry.end.y, ep);
-    const w = lerp(slotGeometry.start.w, slotGeometry.end.w, ep);
-    const h = lerp(slotGeometry.start.h, slotGeometry.end.h, ep);
+    const x = lerp(slotGeom.start.x, slotGeom.end.x, ep);
+    const y = lerp(slotGeom.start.y, slotGeom.end.y, ep);
+    const w = lerp(slotGeom.start.w, slotGeom.end.w, ep);
+    const h = lerp(slotGeom.start.h, slotGeom.end.h, ep);
     const radius = lerp(14, 18, ep);
 
-    // Full 180° Y-axis flip from Grayscale Front (0°) -> Edge-On (90° @ p=0.5) -> Full Color Back (180° @ p=1.0)!
-    // Plus subtle editorial perspective tilt during arrival (00:03 -> 00:04)
     const rotY = ep * 180;
-    const arriveTilt = Math.sin(p * Math.PI) * 5; // subtle dynamic pitch mid-flight
-    const settleTiltY = p > 0.7 ? (1 - p) * -18 : 0; // eases cleanly into settled framing
+    const arriveTilt = Math.sin(p * Math.PI) * 5;
+    const settleTiltY = p > 0.72 ? (1 - p) * -16 : 0;
 
     flyingStage.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
     flyingStage.style.width = `${w.toFixed(2)}px`;
@@ -210,155 +217,159 @@
   }
 
   /* =========================================================================
-     4. Smooth Scroll Choreography Loop:
-        - 180° 3D Portrait Flip (Spring-damped!)
-        - Sticky Word-by-Word Quote Opacity Scrub (Smooth soft feather!)
-        - Experience Left Vertical Coral Progress Line
+     5. Quote Scrub + Experience Coral Bar + Mobile Active Row Highlight
      ========================================================================= */
+  const quoteSection = document.getElementById('quote-section');
   const quoteEl = document.getElementById('quoteText');
   let quoteWords = [];
   if (quoteEl) {
     const raw = (quoteEl.dataset.text || quoteEl.textContent || '').trim();
-    quoteEl.innerHTML = raw
-      .split(/\s+/)
-      .map((w) => `<span class="quote-word">${w}</span>`)
-      .join(' ');
+    quoteEl.innerHTML = raw.split(/\s+/).map((w) => `<span class="quote-word">${w}</span>`).join(' ');
     quoteWords = Array.from(quoteEl.querySelectorAll('.quote-word'));
   }
+  trackVis(quoteSection, false);
 
-  const quoteSection = document.getElementById('quote-section');
+  const expSection = document.getElementById('experience');
   const expTimeline = document.getElementById('expTimeline');
   const expProgressBar = document.getElementById('expProgressBar');
+  trackVis(expSection, false);
 
-  let quoteCurrentP = 0;
-  let expCurrentP = 0;
+  let quoteCurrentP = -1;
+  let quoteTargetP = 0;
+  let expCurrentP = -1;
+  let expTargetP = 0;
+  let expRowsCache = [];
 
-  function computeScrollTargets() {
+  function updateScrollTargets() {
     const vh = window.innerHeight;
-    if (slotGeometry) {
-      // Starts flipping shortly after Hero leaves top, completes right as Bio centers!
-      flipTargetP = clamp(window.scrollY / slotGeometry.scrollSpan, 0, 1);
+    if (slotGeom) {
+      flipTargetP = clamp(window.scrollY / slotGeom.scrollSpan, 0, 1);
     }
-  }
-
-  function animationTick() {
-    const vh = window.innerHeight;
-
-    // 1. Continuous 3D Portrait Flip (damped spring feel)
-    if (slotGeometry) {
-      flipCurrentP = reducedMotion ? flipTargetP : lerp(flipCurrentP, flipTargetP, 0.14);
-      if (Math.abs(flipTargetP - flipCurrentP) < 0.0005) flipCurrentP = flipTargetP;
-      applyPortraitFlip(flipCurrentP);
-    }
-
-    // 2. Smooth Sticky Word-by-Word Quote Scrub (Screencast 00:05–00:08)
-    if (quoteSection && quoteWords.length) {
+    if (quoteSection && isVis(quoteSection)) {
       const r = quoteSection.getBoundingClientRect();
-      const scrollRunway = Math.max(1, r.height - vh);
-      const rawP = clamp(-r.top / scrollRunway, 0, 1);
-      quoteCurrentP = reducedMotion ? rawP : lerp(quoteCurrentP, rawP, 0.16);
-      const cursor = quoteCurrentP * (quoteWords.length + 2.5);
-      quoteWords.forEach((word, idx) => {
-        const local = clamp((cursor - idx) / 2.2, 0, 1);
-        const op = 0.14 + local * 0.86;
-        word.style.opacity = op.toFixed(3);
-      });
+      quoteTargetP = clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
     }
-
-    // 3. Experience Coral Left Scroll Progress Bar
-    if (expTimeline && expProgressBar) {
+    if (expTimeline && isVis(expSection)) {
       const r = expTimeline.getBoundingClientRect();
-      const rawExp = clamp((vh * 0.65 - r.top) / Math.max(1, r.height), 0, 1);
-      expCurrentP = reducedMotion ? rawExp : lerp(expCurrentP, rawExp, 0.15);
-      expProgressBar.style.height = `${(expCurrentP * 100).toFixed(2)}%`;
+      expTargetP = clamp((vh * 0.65 - r.top) / Math.max(1, r.height), 0, 1);
+
+      // On touch mobile devices (no hover), smoothly highlight the row passing center focus band!
+      if (isTouchDevice && expRowsCache.length) {
+        const focusY = vh * 0.52;
+        let closestRow = null;
+        let closestDist = 140;
+        for (const row of expRowsCache) {
+          const rr = row.getBoundingClientRect();
+          const mid = rr.top + rr.height * 0.5;
+          const dist = Math.abs(mid - focusY);
+          if (dist < closestDist) {
+            closestDist = dist;
+            closestRow = row;
+          }
+        }
+        for (const row of expRowsCache) {
+          row.classList.toggle('is-active', row === closestRow);
+        }
+      }
+    }
+  }
+
+  /* =========================================================================
+     6. Unified GPU Marquee Registry (ZERO Layout Thrashing, Full Touch Swipe!)
+     ========================================================================= */
+  const marqueeControllers = [];
+
+  function registerGpuMarquee({ container, track, dir = -1, speed = 0.5, draggable = false }) {
+    if (!container || !track) return;
+    trackVis(container, false);
+
+    const ctrl = {
+      container,
+      track,
+      dir,
+      baseSpeed: speed,
+      curSpeed: speed,
+      targetSpeed: speed,
+      offset: 0,
+      loopWidth: 0,
+      dragging: false,
+      moved: false
+    };
+
+    ctrl.measure = () => {
+      ctrl.loopWidth = track.scrollWidth / 3;
+      if (ctrl.loopWidth > 0 && ctrl.offset === 0) {
+        ctrl.offset = -ctrl.loopWidth;
+      }
+    };
+
+    if (!isTouchDevice) {
+      container.addEventListener('mouseenter', () => { ctrl.targetSpeed = ctrl.baseSpeed * 0.2; });
+      container.addEventListener('mouseleave', () => { ctrl.targetSpeed = ctrl.baseSpeed; });
     }
 
-    requestAnimationFrame(animationTick);
-  }
+    if (draggable) {
+      let startX = 0;
+      let startY = 0;
+      let startOffset = 0;
+      let axisLocked = null; // 'x' | 'y' | null
 
-  window.addEventListener('scroll', computeScrollTargets, { passive: true });
-  window.addEventListener('resize', () => {
-    measurePortraitSlots();
-    computeScrollTargets();
-    if (slotGeometry) applyPortraitFlip(flipTargetP);
-  });
-  window.addEventListener('load', () => {
-    measurePortraitSlots();
-    computeScrollTargets();
-    flipCurrentP = flipTargetP;
-    if (slotGeometry) applyPortraitFlip(flipCurrentP);
-  });
+      container.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        ctrl.dragging = true;
+        ctrl.moved = false;
+        axisLocked = null;
+        startX = e.clientX;
+        startY = e.clientY;
+        startOffset = ctrl.offset;
+        container.classList.add('dragging');
+      }, { passive: true });
 
-  measurePortraitSlots();
-  computeScrollTargets();
-  flipCurrentP = flipTargetP;
-  if (slotGeometry) applyPortraitFlip(flipCurrentP);
-  requestAnimationFrame(animationTick);
-
-  /* =========================================================================
-     5. IntersectionObserver: Blur-to-Sharp, Upward Stagger, Watermark & Rolling KPI Counters
-     ========================================================================= */
-  const revealTargets = Array.from(document.querySelectorAll('.reveal-blur, .reveal-up, .reveal-stagger, .reveal-watermark'));
-  if ('IntersectionObserver' in window && !reducedMotion) {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            const delay = Number(e.target.dataset.delay || 0);
-            setTimeout(() => e.target.classList.add('in-view'), delay);
-            obs.unobserve(e.target);
+      window.addEventListener('pointermove', (e) => {
+        if (!ctrl.dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!axisLocked && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+          axisLocked = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+          if (axisLocked === 'y') {
+            ctrl.dragging = false;
+            container.classList.remove('dragging');
+            return;
           }
-        });
-      },
-      { threshold: 0.14 }
-    );
-    revealTargets.forEach((el) => obs.observe(el));
-  } else {
-    revealTargets.forEach((el) => el.classList.add('in-view'));
-  }
-
-  // Rolling KPI Counter Animation (Screencast 00:30 -> 00:31!)
-  const kpiNums = Array.from(document.querySelectorAll('.kpi-num[data-target]'));
-  function animateKpis() {
-    kpiNums.forEach((el) => {
-      if (el.dataset.done) return;
-      el.dataset.done = '1';
-      const target = Number(el.dataset.target) || 0;
-      const fmt = (n) => String(Math.round(n)).padStart(2, '0');
-      if (reducedMotion) {
-        el.textContent = fmt(target);
-        return;
-      }
-      const start = performance.now();
-      const dur = 950;
-      function step(now) {
-        const p = clamp((now - start) / dur, 0, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = fmt(eased * target);
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
-  }
-
-  const expKpis = document.getElementById('expKpis');
-  if (expKpis && 'IntersectionObserver' in window) {
-    const kpiObs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0].isIntersecting) {
-          animateKpis();
-          kpiObs.disconnect();
         }
-      },
-      { threshold: 0.35 }
-    );
-    kpiObs.observe(expKpis);
-  } else {
-    animateKpis();
+        if (axisLocked === 'x') {
+          ctrl.moved = true;
+          ctrl.offset = startOffset + dx;
+          if (ctrl.loopWidth > 0) {
+            while (ctrl.offset <= -ctrl.loopWidth * 2) ctrl.offset += ctrl.loopWidth;
+            while (ctrl.offset >= 0) ctrl.offset -= ctrl.loopWidth;
+          }
+          ctrl.track.style.transform = `translate3d(${ctrl.offset.toFixed(1)}px, 0, 0)`;
+        }
+      }, { passive: true });
+
+      const endDrag = () => {
+        if (!ctrl.dragging) return;
+        ctrl.dragging = false;
+        container.classList.remove('dragging');
+      };
+      window.addEventListener('pointerup', endDrag, { passive: true });
+      window.addEventListener('pointercancel', endDrag, { passive: true });
+
+      container.addEventListener('click', (e) => {
+        if (ctrl.moved) {
+          e.preventDefault();
+          e.stopPropagation();
+          ctrl.moved = false;
+        }
+      }, true);
+    }
+
+    marqueeControllers.push(ctrl);
   }
 
   /* =========================================================================
-     6. Two-Row Opposite-Direction Dark Pill Tech Marquee (Silky Lerp Slowdown)
+     7. Populate Tech Stack Marquee Rows
      ========================================================================= */
   const ICON_CODE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>`;
   const ICON_GRAPH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.3 11 16.7 7M7.3 13l9.4 4"/></svg>`;
@@ -368,33 +379,21 @@
   const ICON_SPARK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c.6 5.5 3.5 8.4 9 9-5.5.6-8.4 3.5-9 9-.6-5.5-3.5-8.4-9-9 5.5-.6 8.4-3.5 9-9z"/></svg>`;
 
   const TECH_ROW_1 = [
-    { label: 'Transformers', icon: '' },
-    { label: 'vLLM', icon: '' },
-    { label: 'LangGraph', icon: ICON_GRAPH },
-    { label: 'LangChain', icon: '' },
-    { label: 'PyTorch', icon: ICON_BOLT },
-    { label: 'Chroma', icon: '' },
-    { label: 'Qdrant', icon: ICON_DB },
-    { label: 'RAG', icon: '' },
-    { label: 'LoRA / PEFT', icon: ICON_SPARK },
-    { label: 'LLaMA-Factory', icon: '' },
-    { label: 'Hugging Face', icon: '' },
-    { label: 'BPE Tokenizer', icon: ICON_CODE }
+    { label: 'Transformers', icon: '' }, { label: 'vLLM', icon: '' },
+    { label: 'LangGraph', icon: ICON_GRAPH }, { label: 'LangChain', icon: '' },
+    { label: 'PyTorch', icon: ICON_BOLT }, { label: 'Chroma', icon: '' },
+    { label: 'Qdrant', icon: ICON_DB }, { label: 'RAG', icon: '' },
+    { label: 'LoRA / PEFT', icon: ICON_SPARK }, { label: 'LLaMA-Factory', icon: '' },
+    { label: 'Hugging Face', icon: '' }, { label: 'BPE Tokenizer', icon: ICON_CODE }
   ];
 
   const TECH_ROW_2 = [
-    { label: 'Python', icon: ICON_CODE },
-    { label: 'FastAPI', icon: ICON_BOLT },
-    { label: 'MongoDB', icon: ICON_DB },
-    { label: 'Docker', icon: ICON_CUBE },
-    { label: 'Pydantic', icon: '' },
-    { label: 'AsyncIO', icon: '' },
-    { label: 'Weights & Biases', icon: '' },
-    { label: 'TensorFlow', icon: '' },
-    { label: 'scikit-learn', icon: '' },
-    { label: 'C++', icon: '' },
-    { label: 'Linux', icon: '' },
-    { label: 'GitHub', icon: ICON_GRAPH }
+    { label: 'Python', icon: ICON_CODE }, { label: 'FastAPI', icon: ICON_BOLT },
+    { label: 'MongoDB', icon: ICON_DB }, { label: 'Docker', icon: ICON_CUBE },
+    { label: 'Pydantic', icon: '' }, { label: 'AsyncIO', icon: '' },
+    { label: 'Weights & Biases', icon: '' }, { label: 'TensorFlow', icon: '' },
+    { label: 'scikit-learn', icon: '' }, { label: 'C++', icon: '' },
+    { label: 'Linux', icon: '' }, { label: 'GitHub', icon: ICON_GRAPH }
   ];
 
   function populateTechRow(id, items) {
@@ -408,34 +407,17 @@
   populateTechRow('techRow2', TECH_ROW_2);
 
   document.querySelectorAll('.tech-row').forEach((row) => {
-    const track = row.querySelector('.tech-track');
-    const dir = Number(row.dataset.dir) || -1;
-    const baseSpeed = Number(row.dataset.speed) || 0.5;
-    let speed = baseSpeed;
-    let targetSpeed = baseSpeed;
-    let offset = 0;
-
-    row.addEventListener('mouseenter', () => { targetSpeed = baseSpeed * 0.18; });
-    row.addEventListener('mouseleave', () => { targetSpeed = baseSpeed; });
-
-    if (!reducedMotion && track) {
-      function tickTech() {
-        speed = lerp(speed, targetSpeed, 0.06);
-        const third = track.scrollWidth / 3;
-        if (third > 0) {
-          offset += dir * speed;
-          if (offset <= -third) offset += third;
-          if (offset >= 0) offset -= third;
-          track.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
-        }
-        requestAnimationFrame(tickTech);
-      }
-      requestAnimationFrame(tickTech);
-    }
+    registerGpuMarquee({
+      container: row,
+      track: row.querySelector('.tech-track'),
+      dir: Number(row.dataset.dir) || -1,
+      speed: Number(row.dataset.speed) || 0.55,
+      draggable: false
+    });
   });
 
   /* =========================================================================
-     7. Services & Projects — 4 Alternating Marquee Rows + "See all" End Cards
+     8. Populate Services & Projects (4 Alternating GPU Marquee Rows + "See all")
      ========================================================================= */
   const SERVICE_ROWS = [
     {
@@ -443,8 +425,8 @@
       title: 'Generative AI & AI Agents',
       kicker: 'GENERATIVE AI & AGENTS',
       countLabel: '4 demos',
-      dir: 1,
-      speed: 0.55,
+      dir: -1,
+      speed: 0.58,
       cards: [
         {
           id: 'multi-agent-research',
@@ -454,7 +436,7 @@
             <div class="mini-window mini-window-light">
               <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>AI Research Pipeline · LangChain</span></div>
               <div class="mini-research-title">What should we<br>research?</div>
-              <div style="font-size:9.5px;opacity:0.65;">Researcher → Writer → Quality Evaluator</div>
+              <div style="font-size:9px;opacity:0.65;">Researcher → Writer → Evaluator</div>
             </div>`,
           category: '01 / Agentic AI',
           fullTitle: 'LangChain Multi-Agent Research System',
@@ -473,13 +455,13 @@
           theme: 'theme-obsidian',
           visual: `
             <div class="mini-window">
-              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>LangGraph StateGraph · 12+ Workflows</span></div>
+              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>LangGraph · 12+ Workflows</span></div>
               <div class="mini-nodes">
                 <div class="mini-node">Plan</div>
-                <div class="mini-node hot">HITL Gate</div>
+                <div class="mini-node hot">HITL</div>
                 <div class="mini-node">Reflect</div>
               </div>
-              <div style="margin-top:8px;font-size:9px;opacity:0.6;">checkpoint=MemorySaver · strict Pydantic schemas</div>
+              <div style="margin-top:6px;font-size:8.5px;opacity:0.6;">checkpoint=MemorySaver · Pydantic</div>
             </div>`,
           category: '01 / Agentic AI',
           fullTitle: 'Agentic AI & LangGraph Engineering Suite',
@@ -498,11 +480,11 @@
           theme: 'theme-slate',
           visual: `
             <div class="mini-window">
-              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>Flagship B.Sc. Graduation System</span></div>
-              <div style="display:flex;justify-content:space-between;margin:6px 0;font-size:10px;">
-                <span>Adversarial Critique Agent</span><span style="color:#eb4d6d;">ACTIVE</span>
+              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>Flagship B.Sc. Capstone</span></div>
+              <div style="display:flex;justify-content:space-between;margin:4px 0;font-size:9.5px;">
+                <span>Critique Agent</span><span style="color:#eb4d6d;">ACTIVE</span>
               </div>
-              <div class="mini-token-chips"><span class="hi">Rubric Score</span><span>Citation Check</span><span>Defense Q&amp;A</span></div>
+              <div class="mini-token-chips"><span class="hi">Rubric</span><span>Citations</span><span>Defense</span></div>
             </div>`,
           category: '01 / Flagship Graduation Project',
           fullTitle: 'AI Defense Committee (Graduation Project)',
@@ -523,14 +505,12 @@
             <div class="mini-split-grid">
               <div class="mini-window mini-window-light">
                 <div class="mini-pill-bar"><span class="mini-dot-green"></span><span>Schema OK</span></div>
-                <div style="font-weight:700;font-size:11px;">Tool Router</div>
-                <div style="font-size:9px;opacity:0.65;margin-top:4px;">Zero untyped LLM calls</div>
+                <div style="font-weight:700;font-size:10px;">Tool Router</div>
               </div>
               <div class="mini-code">
-                <div><span class="kw">class</span> <span class="fn">AgentStep</span>(BaseModel):</div>
-                <div>&nbsp;&nbsp;action: Literal["search"]</div>
-                <div>&nbsp;&nbsp;confidence: float</div>
-                <div>&nbsp;&nbsp;verified: bool = True</div>
+                <div><span class="kw">class</span> <span class="fn">Step</span>(BaseModel):</div>
+                <div>&nbsp;action: Literal["run"]</div>
+                <div>&nbsp;verified: bool = True</div>
               </div>
             </div>`,
           category: '01 / Agentic AI',
@@ -551,8 +531,8 @@
       title: 'Production RAG & Vector Systems',
       kicker: 'PRODUCTION RAG',
       countLabel: '4 demos',
-      dir: -1,
-      speed: 0.48,
+      dir: 1,
+      speed: 0.52,
       cards: [
         {
           id: 'mini-rag-bilingual',
@@ -561,10 +541,10 @@
           visual: `
             <div class="mini-window">
               <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>Mini-RAG · FastAPI + Qdrant</span></div>
-              <div style="padding:8px;border-radius:6px;background:rgba(255,255,255,0.06);margin-bottom:6px;font-size:10px;">
-                Query: Summarize Qdrant chunking strategy...
+              <div style="padding:6px;border-radius:6px;background:rgba(255,255,255,0.06);margin-bottom:5px;font-size:9px;">
+                Query: Summarize Qdrant chunking...
               </div>
-              <div style="font-size:9px;color:#eb4d6d;">Top-5 semantic chunks retrieved · 295 ms</div>
+              <div style="font-size:8.5px;color:#eb4d6d;">Top-5 chunks · 295 ms</div>
             </div>`,
           category: '02 / RAG & LLM Serving',
           fullTitle: 'Mini RAG System (Bilingual FastAPI Backend)',
@@ -583,8 +563,8 @@
           theme: 'theme-slate',
           visual: `
             <div class="mini-window">
-              <div class="mini-pill-bar"><span class="mini-dot-green"></span><span>Qdrant Collection · Cosine</span></div>
-              <div style="display:flex;flex-direction:column;gap:5px;font-size:9.5px;">
+              <div class="mini-pill-bar"><span class="mini-dot-green"></span><span>Qdrant · Cosine Score</span></div>
+              <div style="display:flex;flex-direction:column;gap:4px;font-size:9px;">
                 <div style="display:flex;justify-content:space-between;"><span>chunk_042.pdf</span><span style="color:#eb4d6d;">0.942</span></div>
                 <div style="display:flex;justify-content:space-between;"><span>chunk_019.pdf</span><span>0.918</span></div>
                 <div style="display:flex;justify-content:space-between;"><span>chunk_108.txt</span><span>0.887</span></div>
@@ -608,15 +588,13 @@
           visual: `
             <div class="mini-split-grid">
               <div class="mini-window mini-window-light">
-                <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>POST /ingest</span></div>
-                <div style="font-weight:700;font-size:11px;">200 OK</div>
-                <div style="font-size:9px;opacity:0.65;margin-top:3px;">Async chunk + embed</div>
+                <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>POST /ask</span></div>
+                <div style="font-weight:700;font-size:10px;">200 OK</div>
               </div>
               <div class="mini-code">
                 <div><span class="kw">@router.post</span>(<span class="fn">"/ask"</span>)</div>
-                <div><span class="kw">async def</span> <span class="fn">answer</span>(q):</div>
-                <div>&nbsp;&nbsp;ctx = <span class="kw">await</span> qdrant.search(q)</div>
-                <div>&nbsp;&nbsp;<span class="kw">return await</span> llm.gen(ctx)</div>
+                <div><span class="kw">async def</span> <span class="fn">ask</span>(q):</div>
+                <div>&nbsp;<span class="kw">return await</span> rag(q)</div>
               </div>
             </div>`,
           category: '02 / RAG & LLM Serving',
@@ -661,8 +639,8 @@
       title: 'LLM Fine-Tuning & Serving',
       kicker: 'LLM FINE-TUNING',
       countLabel: '4 demos',
-      dir: 1,
-      speed: 0.52,
+      dir: -1,
+      speed: 0.54,
       cards: [
         {
           id: 'qwen-arabic-lora',
@@ -670,12 +648,12 @@
           theme: 'theme-obsidian',
           visual: `
             <div class="mini-window">
-              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>W&amp;B · Qwen2.5-1.5B-Instruct · BF16</span></div>
-              <svg viewBox="0 0 260 56" style="width:100%;height:52px;">
-                <polyline fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" points="0,48 260,48"/>
-                <path d="M4,8 C45,18 90,34 148,41 C195,46 232,47 256,48" fill="none" stroke="#eb4d6d" stroke-width="2.4"/>
+              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>W&amp;B · Qwen2.5-1.5B · BF16</span></div>
+              <svg viewBox="0 0 260 44" style="width:100%;height:38px;">
+                <polyline fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1" points="0,38 260,38"/>
+                <path d="M4,6 C48,14 95,28 150,33 C196,37 232,38 256,38" fill="none" stroke="#eb4d6d" stroke-width="2.4"/>
               </svg>
-              <div style="font-size:9px;opacity:0.68;">LoRA rank=64 · Cosine LR · Converged cleanly</div>
+              <div style="font-size:8.5px;opacity:0.68;">LoRA r=64 · Cosine LR</div>
             </div>`,
           category: '03 / LLM Fine-Tuning & Serving',
           fullTitle: 'Arabic News LLM Fine-Tuning & vLLM Serving',
@@ -694,9 +672,8 @@
           theme: 'theme-paper',
           visual: `
             <div class="mini-window mini-window-light">
-              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>Arabic SFT Corpus · 2,700+ Samples</span></div>
-              <div class="mini-research-title" style="font-size:15px;">Structured Instruction<br>Synthesis Pipeline</div>
-              <div style="font-size:9.5px;opacity:0.7;">Teacher: GPT-OSS-120B → Student: Qwen2.5-1.5B</div>
+              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>Arabic SFT · 2,700+ Samples</span></div>
+              <div class="mini-research-title" style="font-size:14px;">Structured Instruction<br>Synthesis Pipeline</div>
             </div>`,
           category: '03 / LLM Fine-Tuning & Serving',
           fullTitle: 'Synthetic Arabic SFT Dataset Engineering',
@@ -715,15 +692,15 @@
           theme: 'theme-slate',
           visual: `
             <div class="mini-window">
-              <div class="mini-pill-bar"><span class="mini-dot-green"></span><span>vLLM OpenAI-Compatible Server</span></div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
-                <div style="padding:7px;border-radius:6px;background:rgba(255,255,255,0.05);">
-                  <div style="font-size:8.5px;opacity:0.6;">TTFT</div>
-                  <div style="font-size:14px;font-weight:700;color:#eb4d6d;">142 ms</div>
+              <div class="mini-pill-bar"><span class="mini-dot-green"></span><span>vLLM Server</span></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:4px;">
+                <div style="padding:5px;border-radius:6px;background:rgba(255,255,255,0.05);">
+                  <div style="font-size:8px;opacity:0.6;">TTFT</div>
+                  <div style="font-size:12px;font-weight:700;color:#eb4d6d;">142 ms</div>
                 </div>
-                <div style="padding:7px;border-radius:6px;background:rgba(255,255,255,0.05);">
-                  <div style="font-size:8.5px;opacity:0.6;">PRECISION</div>
-                  <div style="font-size:14px;font-weight:700;">BF16</div>
+                <div style="padding:5px;border-radius:6px;background:rgba(255,255,255,0.05);">
+                  <div style="font-size:8px;opacity:0.6;">DTYPE</div>
+                  <div style="font-size:12px;font-weight:700;">BF16</div>
                 </div>
               </div>
             </div>`,
@@ -744,9 +721,8 @@
           theme: 'theme-obsidian',
           visual: `
             <div class="mini-window">
-              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>LLaMA-Factory + W&amp;B Runs</span></div>
-              <div class="mini-token-chips"><span class="hi">lr: cosine</span><span>r: 64</span><span>alpha: 128</span><span>bf16: true</span></div>
-              <div style="margin-top:8px;font-size:9px;opacity:0.6;">eval_loss logged every step · zero overfitting</div>
+              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>LLaMA-Factory + W&amp;B</span></div>
+              <div class="mini-token-chips"><span class="hi">cosine</span><span>r=64</span><span>bf16</span></div>
             </div>`,
           category: '03 / LLM Fine-Tuning & Serving',
           fullTitle: 'Experiment Tracking & Reproducible Fine-Tuning',
@@ -766,8 +742,8 @@
       title: 'First-Principles NLP & Deep Learning',
       kicker: 'NLP & DEEP LEARNING',
       countLabel: '4 demos',
-      dir: -1,
-      speed: 0.44,
+      dir: 1,
+      speed: 0.48,
       cards: [
         {
           id: 'bpe-from-scratch',
@@ -775,11 +751,10 @@
           theme: 'theme-obsidian',
           visual: `
             <div class="mini-window">
-              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>BYTE_PAIR_ENCODING · Python</span></div>
+              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>BYTE_PAIR_ENCODING</span></div>
               <div class="mini-token-chips">
-                <span>"trans"</span><span class="hi">"former"</span><span>"s"</span><span>"_"</span><span class="hi">"tok"</span><span>"en"</span>
+                <span>"trans"</span><span class="hi">"former"</span><span class="hi">"tok"</span><span>"en"</span>
               </div>
-              <div style="margin-top:8px;font-size:9px;opacity:0.65;">vocab.bpe + encoder.json validated from scratch</div>
             </div>`,
           category: '04 / NLP & Deep Learning',
           fullTitle: 'Byte Pair Encoding (BPE) From Scratch',
@@ -798,9 +773,8 @@
           theme: 'theme-paper',
           visual: `
             <div class="mini-window mini-window-light">
-              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>Prompt Engineering Suite</span></div>
-              <div class="mini-research-title" style="font-size:15px;">Few-Shot · Typed Outputs<br>Persistent Memory</div>
-              <div style="font-size:9px;opacity:0.68;">Buffer · Window · Summary · Local &amp; API LLMs</div>
+              <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>Prompt Engineering</span></div>
+              <div class="mini-research-title" style="font-size:14px;">Few-Shot · Typed Outputs<br>Memory</div>
             </div>`,
           category: '04 / NLP & Deep Learning',
           fullTitle: 'Prompt Engineering Using LangChain',
@@ -819,11 +793,11 @@
           theme: 'theme-slate',
           visual: `
             <div class="mini-window">
-              <div class="mini-pill-bar"><span class="mini-dot-green"></span><span>PyTorch · Autograd &amp; Training</span></div>
+              <div class="mini-pill-bar"><span class="mini-dot-green"></span><span>PyTorch Autograd</span></div>
               <div class="mini-code" style="padding-left:0;">
                 <div><span class="kw">for</span> x, y <span class="kw">in</span> loader:</div>
-                <div>&nbsp;&nbsp;loss = criterion(<span class="fn">model</span>(x), y)</div>
-                <div>&nbsp;&nbsp;loss.<span class="fn">backward</span>(); opt.<span class="fn">step</span>()</div>
+                <div>&nbsp;loss = <span class="fn">fn</span>(model(x), y)</div>
+                <div>&nbsp;loss.<span class="fn">backward</span>()</div>
               </div>
             </div>`,
           category: '04 / NLP & Deep Learning',
@@ -846,7 +820,7 @@
               <div class="mini-pill-bar"><span class="mini-dot-coral"></span><span>Transformers · Attention</span></div>
               <div class="mini-nodes">
                 <div class="mini-node" style="background:#111;color:#fff;">Embed</div>
-                <div class="mini-node" style="background:#eb4d6d;color:#fff;border-color:#eb4d6d;">Self-Attn</div>
+                <div class="mini-node" style="background:#eb4d6d;color:#fff;border-color:#eb4d6d;">Attn</div>
                 <div class="mini-node" style="background:#111;color:#fff;">FFN</div>
               </div>
             </div>`,
@@ -892,181 +866,70 @@
       const fullSeq = cardsHtml + seeAllHtml;
 
       return `
-        <div class="service-row-wrap reveal-up" data-delay="${rowIdx * 80}">
+        <div class="service-row-wrap reveal-up" data-delay="${rowIdx * 70}">
           <button class="row-badge" type="button" data-category-idx="${rowIdx}">
             <span class="row-badge-num">${row.num}</span>
             <span>${row.title}</span>
             <span class="row-badge-meta">· ${row.countLabel}</span>
             <span class="row-badge-arrow" aria-hidden="true">↗</span>
           </button>
-          <div class="service-scroller" data-speed="${row.speed}" data-dir="${row.dir}">
+          <div class="service-viewport" data-dir="${row.dir}" data-speed="${row.speed}">
             <div class="service-track">${fullSeq}${fullSeq}${fullSeq}</div>
           </div>
         </div>`;
     }).join('');
 
-    // Re-register new row elements with blur/up observer
-    const rowEls = servicesRowsEl.querySelectorAll('.reveal-up');
-    if ('IntersectionObserver' in window && !reducedMotion) {
-      const rObs = new IntersectionObserver((entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) {
-            setTimeout(() => e.target.classList.add('in-view'), Number(e.target.dataset.delay || 0));
-            rObs.unobserve(e.target);
-          }
-        });
-      }, { threshold: 0.1 });
-      rowEls.forEach((el) => rObs.observe(el));
-    } else {
-      rowEls.forEach((el) => el.classList.add('in-view'));
-    }
-
-    // Silky alternating-direction lerped marquee + smooth drag!
-    document.querySelectorAll('.service-scroller').forEach((scroller, idx) => {
-      const baseSpeed = parseFloat(scroller.dataset.speed) || 0.5;
-      const dir = parseFloat(scroller.dataset.dir) || 1;
-      let curSpeed = baseSpeed;
-      let targetSpeed = baseSpeed;
-      let isDragging = false;
-      let startX = 0;
-      let startScroll = 0;
-      let moved = false;
-
-      // Start middle copy so both left & right directions have infinite seamless buffer!
-      let pos = 0;
-      requestAnimationFrame(() => {
-        const third = scroller.scrollWidth / 3;
-        pos = third + (idx * 160);
-        scroller.scrollLeft = pos;
+    servicesRowsEl.querySelectorAll('.service-viewport').forEach((vp) => {
+      registerGpuMarquee({
+        container: vp,
+        track: vp.querySelector('.service-track'),
+        dir: Number(vp.dataset.dir) || -1,
+        speed: Number(vp.dataset.speed) || 0.55,
+        draggable: true
       });
-
-      scroller.addEventListener('mouseenter', () => { targetSpeed = baseSpeed * 0.2; });
-      scroller.addEventListener('mouseleave', () => {
-        targetSpeed = baseSpeed;
-        isDragging = false;
-        scroller.classList.remove('dragging');
-      });
-
-      scroller.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        moved = false;
-        startX = e.pageX;
-        startScroll = scroller.scrollLeft;
-        scroller.classList.add('dragging');
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        if (!isDragging) return;
-        const dx = e.pageX - startX;
-        if (Math.abs(dx) > 5) moved = true;
-        scroller.scrollLeft = startScroll - dx;
-        pos = scroller.scrollLeft;
-      });
-
-      window.addEventListener('mouseup', () => {
-        if (!isDragging) return;
-        isDragging = false;
-        scroller.classList.remove('dragging');
-      });
-
-      scroller.addEventListener('click', (e) => {
-        if (moved) {
-          e.preventDefault();
-          e.stopPropagation();
-          moved = false;
-        }
-      }, true);
-
-      if (!reducedMotion) {
-        function step() {
-          curSpeed = lerp(curSpeed, targetSpeed, 0.06);
-          if (!isDragging) {
-            const third = scroller.scrollWidth / 3;
-            if (third > 0) {
-              pos += dir * curSpeed;
-              if (pos >= third * 2) pos -= third;
-              if (pos <= third * 0.3) pos += third;
-              scroller.scrollLeft = pos;
-            }
-          }
-          requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      }
     });
 
     servicesRowsEl.querySelectorAll('[data-card-id]').forEach((btn) => {
       btn.addEventListener('click', () => openProjectModal(btn.dataset.cardId));
     });
-
     servicesRowsEl.querySelectorAll('[data-category-idx]').forEach((btn) => {
       btn.addEventListener('click', () => openCategoryModal(Number(btn.dataset.categoryIdx)));
     });
   }
 
   /* =========================================================================
-     8. Experience Timeline (Full-Row Jet-Black Hover Inversion + Coral Circle Arrow)
+     9. Experience Timeline & Engineering Highlights
      ========================================================================= */
   const MILESTONES = [
     {
-      idx: '01',
-      date: '2023 → Now',
-      title: 'Minia National University',
-      now: true,
+      idx: '01', date: '2023 → Now', title: 'Minia National University', now: true,
       role: 'B.Sc. in Artificial Intelligence — Faculty of Computers & AI',
-      loc: 'Minia, Egypt',
-      type: 'Degree · 2027',
-      href: 'https://github.com/MostafaRabea1212'
+      loc: 'Minia, Egypt', type: 'Degree · 2027', href: 'https://github.com/MostafaRabea1212'
     },
     {
-      idx: '02',
-      date: '2025 → Now',
-      title: 'AI Defense Committee',
-      now: true,
+      idx: '02', date: '2025 → Now', title: 'AI Defense Committee', now: true,
       role: 'Lead AI Architect — Multi-Agent Academic Defense Capstone',
-      loc: 'LangGraph · RAG',
-      type: 'Flagship',
-      href: 'https://github.com/MostafaRabea1212/Graduation-project'
+      loc: 'LangGraph · RAG', type: 'Flagship', href: 'https://github.com/MostafaRabea1212/Graduation-project'
     },
     {
-      idx: '03',
-      date: '2025 → 2026',
-      title: 'Arabic News LLM Fine-Tuning',
-      now: false,
+      idx: '03', date: '2025 → 2026', title: 'Arabic News LLM Fine-Tuning', now: false,
       role: 'Qwen2.5-1.5B LoRA (r=64) · 2,700+ SFT Samples · vLLM Serving',
-      loc: 'LLaMA-Factory',
-      type: 'LLM Serving',
-      cardId: 'qwen-arabic-lora'
+      loc: 'LLaMA-Factory', type: 'LLM Serving', cardId: 'qwen-arabic-lora'
     },
     {
-      idx: '04',
-      date: '2025',
-      title: 'Mini-RAG & Agentic AI Suite',
-      now: false,
+      idx: '04', date: '2025', title: 'Mini-RAG & Agentic AI Suite', now: false,
       role: 'Bilingual FastAPI/Qdrant Backend & 12+ Stateful LangGraph Workflows',
-      loc: 'Open Source',
-      type: 'Systems',
-      href: 'https://github.com/MostafaRabea1212/mini-rag'
+      loc: 'Open Source', type: 'Systems', href: 'https://github.com/MostafaRabea1212/mini-rag'
     },
     {
-      idx: '05',
-      date: '2024 → 2025',
-      title: 'Deep Learning Specialization',
-      now: false,
+      idx: '05', date: '2024 → 2025', title: 'Deep Learning Specialization', now: false,
       role: 'DeepLearning.AI — Andrew Ng (Transformers, Attention & Sequence Models)',
-      loc: 'DeepLearning.AI',
-      type: 'Certified',
-      href: 'https://github.com/MostafaRabea1212/pytorch'
+      loc: 'DeepLearning.AI', type: 'Certified', href: 'https://github.com/MostafaRabea1212/pytorch'
     },
     {
-      idx: '06',
-      date: '2024',
-      title: 'Machine Learning Specialization',
-      now: false,
+      idx: '06', date: '2024', title: 'Machine Learning Specialization', now: false,
       role: 'DeepLearning.AI & Stanford Online — Supervised, Unsupervised & RL',
-      loc: 'Stanford Online',
-      type: 'Certified',
-      href: 'https://github.com/MostafaRabea1212'
+      loc: 'Stanford Online', type: 'Certified', href: 'https://github.com/MostafaRabea1212'
     }
   ];
 
@@ -1090,7 +953,8 @@
         <span class="exp-arrow-btn" aria-hidden="true">↗</span>
       </article>`).join('');
 
-    expListEl.querySelectorAll('.exp-row').forEach((row) => {
+    expRowsCache = Array.from(expListEl.querySelectorAll('.exp-row'));
+    expRowsCache.forEach((row) => {
       const activate = () => {
         if (row.dataset.cardId) openProjectModal(row.dataset.cardId);
         else if (row.dataset.href) window.open(row.dataset.href, '_blank', 'noopener,noreferrer');
@@ -1102,29 +966,22 @@
     });
   }
 
-  /* =========================================================================
-     9. Engineering Highlights Silky Lerp Horizontal Ticker
-     ========================================================================= */
   const HIGHLIGHTS = [
     {
       body: 'Built Byte Pair Encoding (BPE) subword tokenization completely from scratch in Python — implementing merge tables, encoding, and decoding validated against reference encoder.json and vocab.bpe files.',
-      title: 'First-Principles NLP',
-      meta: 'BYTE_PAIR_ENCODING · Python · Tokenization'
+      title: 'First-Principles NLP', meta: 'BYTE_PAIR_ENCODING · Python · Tokenization'
     },
     {
       body: 'Engineered a production-oriented bilingual Arabic/English RAG backend powered by async FastAPI, Qdrant semantic indexing, MongoDB Motor storage, Docker containers, and a pluggable OpenAI/Groq/Cohere factory.',
-      title: 'Production Bilingual RAG',
-      meta: 'mini-rag · FastAPI · Qdrant · MongoDB · Docker'
+      title: 'Production Bilingual RAG', meta: 'mini-rag · FastAPI · Qdrant · MongoDB · Docker'
     },
     {
       body: 'Architected 12+ stateful LangGraph agentic workflows featuring Human-in-the-Loop checkpoints, persistent state, shared subgraphs, iterative critique loops, and strict Pydantic input/output guardrails.',
-      title: 'Stateful Multi-Agent Systems',
-      meta: 'AgenticAI · LangGraph · LangChain · Pydantic'
+      title: 'Stateful Multi-Agent Systems', meta: 'AgenticAI · LangGraph · LangChain · Pydantic'
     },
     {
       body: 'Fine-tuned Qwen2.5-1.5B-Instruct on 2,700+ synthetic Arabic SFT samples with LoRA (rank 64) in BF16 precision using LLaMA-Factory and Weights & Biases, served via an OpenAI-compatible vLLM endpoint.',
-      title: 'Arabic LLM Fine-Tuning & vLLM',
-      meta: 'Qwen2.5-1.5B · LoRA r=64 · LLaMA-Factory · vLLM'
+      title: 'Arabic LLM Fine-Tuning & vLLM', meta: 'Qwen2.5-1.5B · LoRA r=64 · LLaMA-Factory · vLLM'
     }
   ];
 
@@ -1142,41 +999,156 @@
       </article>`
     ).join('');
     highlightsTrack.innerHTML = html + html + html;
-
-    let hOffset = 0;
-    let hSpeed = 0.42;
-    let hTarget = 0.42;
-    highlightsWrap.addEventListener('mouseenter', () => { hTarget = 0.08; });
-    highlightsWrap.addEventListener('mouseleave', () => { hTarget = 0.42; });
-
-    if (!reducedMotion) {
-      function tickHighlights() {
-        hSpeed = lerp(hSpeed, hTarget, 0.06);
-        const third = highlightsTrack.scrollWidth / 3;
-        if (third > 0) {
-          hOffset -= hSpeed;
-          if (hOffset <= -third) hOffset += third;
-          highlightsTrack.style.transform = `translate3d(${hOffset.toFixed(2)}px, 0, 0)`;
-        }
-        requestAnimationFrame(tickHighlights);
-      }
-      requestAnimationFrame(tickHighlights);
-    }
+    registerGpuMarquee({
+      container: highlightsWrap,
+      track: highlightsTrack,
+      dir: -1,
+      speed: 0.44,
+      draggable: true
+    });
   }
 
   /* =========================================================================
-     10. Contact Form Subtle Interactive Coral Glow
+     10. SINGLE UNIFIED 60FPS MASTER ANIMATION LOOP (Zero Reflows!)
      ========================================================================= */
-  const contactForm = document.getElementById('contactForm');
-  contactForm?.addEventListener('mousemove', (e) => {
-    const r = contactForm.getBoundingClientRect();
-    contactForm.style.setProperty('--gx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-    contactForm.style.setProperty('--gy', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+  function masterLoop(t) {
+    // 1. Hero Constellation & 3D Chrome Icons (only when Hero visible)
+    renderHeroFrame(t);
+
+    // 2. Continuous 180° 3D Portrait Flip (only updates DOM when moving!)
+    if (slotGeom && isVis(heroBioWrapper)) {
+      const nextFlip = reducedMotion ? flipTargetP : lerp(flipCurrentP < 0 ? flipTargetP : flipCurrentP, flipTargetP, 0.16);
+      if (Math.abs(nextFlip - flipCurrentP) > 0.0004 || flipCurrentP < 0) {
+        flipCurrentP = Math.abs(flipTargetP - nextFlip) < 0.0005 ? flipTargetP : nextFlip;
+        applyPortraitFlip(flipCurrentP);
+      }
+    }
+
+    // 3. Sticky Word-by-Word Quote Scrub (only updates DOM when Quote visible & moving!)
+    if (quoteWords.length && isVis(quoteSection)) {
+      const nextQ = reducedMotion ? quoteTargetP : lerp(quoteCurrentP < 0 ? quoteTargetP : quoteCurrentP, quoteTargetP, 0.18);
+      if (Math.abs(nextQ - quoteCurrentP) > 0.0005 || quoteCurrentP < 0) {
+        quoteCurrentP = Math.abs(quoteTargetP - nextQ) < 0.0005 ? quoteTargetP : nextQ;
+        const cursor = quoteCurrentP * (quoteWords.length + 2.4);
+        for (let i = 0; i < quoteWords.length; i++) {
+          const local = clamp((cursor - i) / 2.2, 0, 1);
+          quoteWords[i].style.opacity = (0.14 + local * 0.86).toFixed(2);
+        }
+      }
+    }
+
+    // 4. Experience Coral Progress Line (pure GPU scaleY — zero layout height reflow!)
+    if (expProgressBar && isVis(expSection)) {
+      const nextE = reducedMotion ? expTargetP : lerp(expCurrentP < 0 ? expTargetP : expCurrentP, expTargetP, 0.16);
+      if (Math.abs(nextE - expCurrentP) > 0.0005 || expCurrentP < 0) {
+        expCurrentP = Math.abs(expTargetP - nextE) < 0.0005 ? expTargetP : nextE;
+        expProgressBar.style.transform = `scaleY(${expCurrentP.toFixed(4)})`;
+      }
+    }
+
+    // 5. All GPU Marquees (ONLY those currently in/near viewport!)
+    if (!reducedMotion) {
+      for (const m of marqueeControllers) {
+        if (!isVis(m.container) || m.dragging || m.loopWidth <= 0) continue;
+        m.curSpeed = lerp(m.curSpeed, m.targetSpeed, 0.07);
+        m.offset += m.dir * m.curSpeed;
+        if (m.offset <= -m.loopWidth * 2) m.offset += m.loopWidth;
+        if (m.offset >= -m.loopWidth * 0.2) m.offset -= m.loopWidth;
+        m.track.style.transform = `translate3d(${m.offset.toFixed(1)}px, 0, 0)`;
+      }
+    }
+
+    requestAnimationFrame(masterLoop);
+  }
+
+  let lastViewportWidth = window.innerWidth;
+  function measureAll() {
+    initCanvas();
+    measurePortraitSlots();
+    marqueeControllers.forEach((m) => m.measure());
+    updateScrollTargets();
+    if (slotGeom) {
+      flipCurrentP = flipTargetP;
+      applyPortraitFlip(flipCurrentP);
+    }
+  }
+
+  window.addEventListener('scroll', updateScrollTargets, { passive: true });
+  // Ignore mobile vertical URL-bar height shifts; re-measure cleanly on true width/orientation change!
+  window.addEventListener('resize', () => {
+    if (Math.abs(window.innerWidth - lastViewportWidth) > 2) {
+      lastViewportWidth = window.innerWidth;
+      measureAll();
+    }
   });
+  window.addEventListener('load', measureAll);
+
+  measureAll();
+  requestAnimationFrame(masterLoop);
 
   /* =========================================================================
-     11. Project Deep-Dive & Category "See All Demos" Modal
+     11. IntersectionObserver: Blur-to-Sharp, Upward Stagger & Rolling KPI Counters
      ========================================================================= */
+  const revealTargets = Array.from(document.querySelectorAll('.reveal-blur, .reveal-up, .reveal-stagger, .reveal-watermark'));
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const delay = Number(e.target.dataset.delay || 0);
+            setTimeout(() => e.target.classList.add('in-view'), delay);
+            obs.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.1 }
+    );
+    revealTargets.forEach((el) => obs.observe(el));
+  } else {
+    revealTargets.forEach((el) => el.classList.add('in-view'));
+  }
+
+  const kpiNums = Array.from(document.querySelectorAll('.kpi-num[data-target]'));
+  function animateKpis() {
+    kpiNums.forEach((el) => {
+      if (el.dataset.done) return;
+      el.dataset.done = '1';
+      const target = Number(el.dataset.target) || 0;
+      const fmt = (n) => String(Math.round(n)).padStart(2, '0');
+      if (reducedMotion) { el.textContent = fmt(target); return; }
+      const start = performance.now();
+      const dur = 900;
+      function step(now) {
+        const p = clamp((now - start) / dur, 0, 1);
+        el.textContent = fmt((1 - Math.pow(1 - p, 3)) * target);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  const expKpis = document.getElementById('expKpis');
+  if (expKpis && 'IntersectionObserver' in window) {
+    const kpiObs = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) { animateKpis(); kpiObs.disconnect(); }
+    }, { threshold: 0.3 });
+    kpiObs.observe(expKpis);
+  } else {
+    animateKpis();
+  }
+
+  /* =========================================================================
+     12. Contact Form Glow, Project & Category Modals, Lab Simulator & Console
+     ========================================================================= */
+  const contactForm = document.getElementById('contactForm');
+  if (contactForm && !isTouchDevice) {
+    contactForm.addEventListener('mousemove', (e) => {
+      const r = contactForm.getBoundingClientRect();
+      contactForm.style.setProperty('--gx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+      contactForm.style.setProperty('--gy', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    }, { passive: true });
+  }
+
   const projectModal = document.getElementById('projectModal');
   const modalBodySlot = document.getElementById('modalBodySlot');
 
@@ -1210,18 +1182,11 @@
     document.getElementById('modalSummary').textContent = `All ${row.cards.length} real engineering systems & demos in this pillar. Click any item to inspect its architecture and GitHub repository.`;
     modalBodySlot.innerHTML = `
       <div class="category-list">
-        ${row.cards
-          .map(
-            (c) => `
+        ${row.cards.map((c) => `
           <button type="button" class="category-item" data-open-card="${c.id}">
-            <div>
-              <strong>${c.fullTitle}</strong>
-              <span>${c.caption}</span>
-            </div>
+            <div><strong>${c.fullTitle}</strong><span>${c.caption}</span></div>
             <em>↗</em>
-          </button>`
-          )
-          .join('')}
+          </button>`).join('')}
       </div>`;
     modalBodySlot.querySelectorAll('[data-open-card]').forEach((b) => {
       b.addEventListener('click', () => openProjectModal(b.dataset.openCard));
@@ -1238,9 +1203,6 @@
   document.getElementById('modalClose')?.addEventListener('click', closeProjectModal);
   projectModal?.addEventListener('click', (e) => { if (e.target === projectModal) closeProjectModal(); });
 
-  /* =========================================================================
-     12. Live Architecture Simulator & Developer Console Modal
-     ========================================================================= */
   const labModal = document.getElementById('labModal');
   const labTabs = document.querySelectorAll('.lab-tab');
 
@@ -1271,8 +1233,7 @@
 
   const SIM_DATA = {
     rag: {
-      latency: '295 ms',
-      tokens: '412 tok',
+      latency: '295 ms', tokens: '412 tok',
       stages: [
         'FastAPI async endpoint accepted bilingual Arabic/English query.',
         'Tokenized and embedded query into dense semantic vectors.',
@@ -1283,8 +1244,7 @@
       final: 'Mini-RAG Trace Verified — Async PDF/TXT ingestion into MongoDB + Qdrant powering low-latency bilingual Arabic/English Q&A.'
     },
     agents: {
-      latency: '810 ms',
-      tokens: '1,080 tok',
+      latency: '810 ms', tokens: '1,080 tok',
       stages: [
         'Decomposed research topic into structured sub-questions.',
         'Encoded tool queries and constraints for multi-source search.',
@@ -1295,8 +1255,7 @@
       final: 'Multi-Agent Trace Verified — Research, Writer, and Evaluator agents iterate under guardrails until verified.'
     },
     finetune: {
-      latency: '142 ms',
-      tokens: '256 tok',
+      latency: '142 ms', tokens: '256 tok',
       stages: [
         'Received Arabic news request on OpenAI-compatible vLLM endpoint.',
         'Encoded Arabic text with Qwen2.5 BPE subword tokenizer.',
@@ -1318,24 +1277,18 @@
     simTimers = [];
     document.querySelectorAll('.sim-sc-btn').forEach((b) => b.classList.toggle('active', b.dataset.scenario === key));
     simNodes.forEach((n) => n.classList.remove('active', 'done'));
-
     const sc = SIM_DATA[key];
     if (!sc) return;
     document.getElementById('simStatus').textContent = 'STATUS: EXECUTING...';
     document.getElementById('simLatency').textContent = 'LATENCY: ...';
     document.getElementById('simTokens').textContent = 'TOKENS: ...';
-
     sc.stages.forEach((msg, idx) => {
       simTimers.push(setTimeout(() => {
-        if (idx > 0) {
-          simNodes[idx - 1]?.classList.remove('active');
-          simNodes[idx - 1]?.classList.add('done');
-        }
+        if (idx > 0) { simNodes[idx - 1]?.classList.remove('active'); simNodes[idx - 1]?.classList.add('done'); }
         simNodes[idx]?.classList.add('active');
         document.getElementById('simOutput').textContent = `[0${idx + 1}/05] ${msg}`;
-      }, idx * 380));
+      }, idx * 360));
     });
-
     simTimers.push(setTimeout(() => {
       simNodes[simNodes.length - 1]?.classList.remove('active');
       simNodes[simNodes.length - 1]?.classList.add('done');
@@ -1343,7 +1296,7 @@
       document.getElementById('simLatency').textContent = `LATENCY: ${sc.latency}`;
       document.getElementById('simTokens').textContent = `TOKENS: ${sc.tokens}`;
       document.getElementById('simOutput').textContent = sc.final;
-    }, sc.stages.length * 380 + 200));
+    }, sc.stages.length * 360 + 180));
   }
 
   document.querySelectorAll('.sim-sc-btn').forEach((b) => b.addEventListener('click', () => runSim(b.dataset.scenario)));
@@ -1380,15 +1333,11 @@
     const cmd = raw.trim().toLowerCase();
     if (!cmd || !consoleOutput) return;
     const esc = (s) => s.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    if (cmd === 'clear') {
-      consoleOutput.innerHTML = '<div class="c-muted"># Cleared. Type "help" for commands.</div>';
-      return;
-    }
+    if (cmd === 'clear') { consoleOutput.innerHTML = '<div class="c-muted"># Cleared. Type "help" for commands.</div>'; return; }
     const line = document.createElement('div');
     line.innerHTML = `<span class="c-prompt">mostafa@ai:~$</span> ${esc(cmd)}`;
     consoleOutput.appendChild(line);
-    const out = CMD_MAP[cmd] || [`Unknown command: '${cmd}'. Type 'help'.`];
-    out.forEach((txt) => {
+    (CMD_MAP[cmd] || [`Unknown command: '${cmd}'. Type 'help'.`]).forEach((txt) => {
       const r = document.createElement('div');
       r.className = 'c-res';
       r.textContent = txt;
@@ -1397,49 +1346,30 @@
     consoleOutput.scrollTop = consoleOutput.scrollHeight;
   }
 
-  document.getElementById('consoleForm')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    runConsoleCmd(consoleInput.value);
-    consoleInput.value = '';
-  });
+  document.getElementById('consoleForm')?.addEventListener('submit', (e) => { e.preventDefault(); runConsoleCmd(consoleInput.value); consoleInput.value = ''; });
   document.querySelectorAll('.c-chip').forEach((c) => c.addEventListener('click', () => runConsoleCmd(c.dataset.cmd)));
 
-  /* =========================================================================
-     13. Contact Form Submit, Clipboard & Toast
-     ========================================================================= */
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
-
   function showToast(msg) {
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
   }
-
   function copyText(text) {
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(`Copied: ${text}`), () => fallbackCopy(text));
-    } else {
-      fallbackCopy(text);
-    }
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => showToast(`Copied: ${text}`), () => fallbackCopy(text));
+    else fallbackCopy(text);
   }
-
   function fallbackCopy(text) {
     const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
     try { document.execCommand('copy'); showToast(`Copied: ${text}`); } catch (_) { showToast(text); }
     ta.remove();
   }
-
-  document.querySelectorAll('[data-copy]').forEach((el) => {
-    el.addEventListener('click', () => copyText(el.getAttribute('data-copy')));
-  });
+  document.querySelectorAll('[data-copy]').forEach((el) => el.addEventListener('click', () => copyText(el.getAttribute('data-copy'))));
 
   contactForm?.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -1454,10 +1384,6 @@
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      closeProjectModal();
-      closeLabModal();
-      setNavOpen(false);
-    }
+    if (e.key === 'Escape') { closeProjectModal(); closeLabModal(); setNavOpen(false); }
   });
 })();

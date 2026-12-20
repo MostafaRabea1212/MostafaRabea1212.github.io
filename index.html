@@ -9,13 +9,14 @@
   <meta property="og:description" content="Generative AI, Multi-Agent Systems, Production RAG, Arabic LLM Fine-Tuning &amp; First-Principles NLP." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0d0f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23faf7f3'%3EMR%3C/text%3E%3Ccircle cx='51' cy='14' r='4.5' fill='%23eb4d6d'/%3E%3C/svg%3E" />
+  <link rel="preload" as="image" href="assets/mostafa-portrait.webp" type="image/webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Subtle Paper-Grain Editorial Overlay -->
+  <!-- Lightweight Pre-Baked Tileable Paper-Grain Texture (0ms GPU cost) -->
   <div class="grain-overlay" aria-hidden="true"></div>
 
   <!-- =======================================================================
@@ -45,19 +46,25 @@
 
   <main>
     <!-- =======================================================================
-         SHARED HERO + BIO STAGE (Single Continuous 3D 180-Degree Flipping Portrait!)
+         SHARED HERO + BIO STAGE (Single Continuous 3D 180° Flipping Portrait — Desktop & Mobile!)
          ======================================================================= -->
     <div class="hero-bio-wrapper" id="heroBioWrapper">
-      <!-- Single Continuous 3D Double-Sided Portrait Layer (Desktop Scroll Flip 0° -> 180°) -->
-      <div class="flying-portrait-stage" id="flyingPortraitStage" aria-hidden="true">
+      <!-- Single Continuous 3D Double-Sided Portrait Card (Active on ALL Viewports!) -->
+      <div class="flying-portrait-stage" id="flyingPortraitStage">
         <div class="flying-portrait-card" id="flyingPortraitCard">
           <!-- Front Face (Hero): Crisp Grayscale -->
           <div class="portrait-face portrait-front">
-            <img src="assets/mostafa-portrait.jpg" alt="Mostafa Rabea Shabaan — AI Engineer" width="864" height="1152" fetchpriority="high" />
+            <picture>
+              <source srcset="assets/mostafa-portrait.webp" type="image/webp" />
+              <img src="assets/mostafa-portrait.jpg" alt="Mostafa Rabea Shabaan — AI Engineer" width="864" height="1152" fetchpriority="high" decoding="async" />
+            </picture>
           </div>
-          <!-- Back Face (Bio): Full Bright Studio Color (Revealed Mid-Flip at 90°!) -->
+          <!-- Back Face (Bio): Full Bright HD Studio Color (Revealed Mid-Flip at 90°!) -->
           <div class="portrait-face portrait-back">
-            <img src="assets/mostafa-portrait.jpg" alt="Mostafa Rabea Shabaan — AI Engineer" width="864" height="1152" />
+            <picture>
+              <source srcset="assets/mostafa-portrait.webp" type="image/webp" />
+              <img src="assets/mostafa-portrait.jpg" alt="Mostafa Rabea Shabaan — AI Engineer" width="864" height="1152" decoding="async" />
+            </picture>
           </div>
         </div>
       </div>
@@ -84,11 +91,8 @@
                       <stop offset="45%" stop-color="#0d0d10"/>
                       <stop offset="100%" stop-color="#040405"/>
                     </linearGradient>
-                    <filter id="iconShadow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feDropShadow dx="4" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.28"/>
-                    </filter>
                   </defs>
-                  <path d="M74 10 C77 45 95 63 130 66 C95 69 77 87 74 122 C71 87 53 69 18 66 C53 63 71 45 74 10 Z" fill="url(#starRim)" filter="url(#iconShadow)"/>
+                  <path d="M74 10 C77 45 95 63 130 66 C95 69 77 87 74 122 C71 87 53 69 18 66 C53 63 71 45 74 10 Z" fill="url(#starRim)"/>
                   <path d="M68 14 C71 48 88 65 122 68 C88 71 71 88 68 122 C65 88 48 71 14 68 C48 65 65 48 68 14 Z" fill="url(#starFace)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
                   <path d="M68 24 C70 46 80 58 98 63 C79 62 70 50 68 24 Z" fill="rgba(226,232,240,0.22)"/>
                 </svg>
@@ -111,11 +115,8 @@
                       <stop offset="50%" stop-color="#0d0d10"/>
                       <stop offset="100%" stop-color="#050507"/>
                     </linearGradient>
-                    <filter id="boltShadow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feDropShadow dx="4" dy="12" stdDeviation="9" flood-color="#000000" flood-opacity="0.28"/>
-                    </filter>
                   </defs>
-                  <path d="M98 14 L34 94 L76 96 L58 164 L128 76 L86 74 L98 14 Z" fill="url(#boltRim)" stroke="url(#boltRim)" stroke-width="6" stroke-linejoin="round" filter="url(#boltShadow)"/>
+                  <path d="M98 14 L34 94 L76 96 L58 164 L128 76 L86 74 L98 14 Z" fill="url(#boltRim)" stroke="url(#boltRim)" stroke-width="6" stroke-linejoin="round"/>
                   <path d="M104 18 L42 94 L82 96 L64 160 L132 76 L92 74 L104 18 Z" fill="url(#boltFace)" stroke="rgba(255,255,255,0.22)" stroke-width="1.3" stroke-linejoin="round"/>
                   <path d="M100 28 L52 88 L64 88 L98 38 Z" fill="rgba(226,232,240,0.20)"/>
                 </svg>
@@ -123,21 +124,10 @@
             </div>
           </div>
 
-          <!-- Bottom Row: ©2026 | Portrait Anchor Slot | BUILDING SINCE 2023 -->
+          <!-- Bottom Row: Unified Desktop & Mobile Rhythm -->
           <div class="hero-bottom">
             <div class="hero-year">©2026</div>
-
-            <div class="hero-portrait-slot" id="heroPortraitSlot">
-              <!-- Visible fallback on small screens; desktop renders the continuous 3D flying card directly in this exact slot -->
-              <img
-                class="mobile-only-portrait mobile-grayscale"
-                src="assets/mostafa-portrait.jpg"
-                alt="Mostafa Rabea Shabaan — AI Engineer"
-                width="864"
-                height="1152"
-              />
-            </div>
-
+            <div class="hero-portrait-slot" id="heroPortraitSlot" aria-hidden="true"></div>
             <div class="hero-since">BUILDING SINCE 2023</div>
           </div>
         </div>
@@ -148,32 +138,23 @@
         <div class="container bio-grid">
           <div class="bio-col-left">
             <h2 class="display-xl reveal-blur" id="bioHey">Hey!</h2>
-            <p class="bio-lead reveal-up" data-delay="120">
+            <p class="bio-lead reveal-up" data-delay="100">
               <strong>I’m Mostafa Rabea Shabaan, an AI engineer based in Egypt,</strong> building generative AI systems, multi-agent workflows, and the production RAG backends behind them.
             </p>
           </div>
 
           <div class="bio-col-center">
-            <div class="bio-portrait-slot" id="bioPortraitSlot">
-              <!-- Visible fallback on small screens; desktop lands the 180° flipped full-color card cleanly here! -->
-              <img
-                class="mobile-only-portrait mobile-color"
-                src="assets/mostafa-portrait.jpg"
-                alt="Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer"
-                width="864"
-                height="1152"
-              />
-            </div>
+            <div class="bio-portrait-slot" id="bioPortraitSlot" aria-hidden="true"></div>
           </div>
 
           <div class="bio-col-right">
-            <p class="body-lg reveal-up" data-delay="160">
+            <p class="body-lg reveal-up" data-delay="140">
               Over 3+ years of focused AI engineering I’ve built across generative AI, stateful LangGraph orchestration, Arabic LLM fine-tuning, and containerized FastAPI backends — shipping end-to-end systems from first principles, not API glue.
             </p>
-            <p class="body-lg reveal-up" data-delay="240">
+            <p class="body-lg reveal-up" data-delay="200">
               From implementing Byte Pair Encoding from scratch to serving LoRA fine-tuned Qwen2.5 models on vLLM and architecting the AI Defense Committee multi-agent graduation system at Minia National University.
             </p>
-            <a href="#services" class="view-services-link reveal-up" data-delay="310">
+            <a href="#services" class="view-services-link reveal-up" data-delay="260">
               <span>View Services</span>
               <span class="sq-arrow" aria-hidden="true">↗</span>
             </a>
@@ -198,23 +179,23 @@
     <!-- =======================================================================
          SECTION 4: TWO-ROW OPPOSITE-DIRECTION DARK PILL TECH MARQUEE
          ======================================================================= -->
-    <section class="tech-marquee-section" aria-label="Core AI Engineering Stack">
-      <div class="tech-row" data-dir="-1" data-speed="0.55">
+    <section class="tech-marquee-section" id="techSection" aria-label="Core AI Engineering Stack">
+      <div class="tech-row" data-dir="-1" data-speed="0.58">
         <div class="tech-track" id="techRow1"></div>
       </div>
-      <div class="tech-row" data-dir="1" data-speed="0.50">
+      <div class="tech-row" data-dir="1" data-speed="0.52">
         <div class="tech-track" id="techRow2"></div>
       </div>
     </section>
 
     <!-- =======================================================================
-         SECTION 5: SERVICES & PROJECTS (4 Alternating Marquee Rows + "See all" End Cards)
+         SECTION 5: SERVICES & PROJECTS (4 Alternating GPU Marquee Rows + Touch Swipe)
          ======================================================================= -->
     <section class="services-section" id="services">
       <div class="container services-head">
         <h2 class="display-xl reveal-blur">Services &amp;<br />Projects</h2>
-        <p class="services-sub reveal-up" data-delay="120">
-          My four engineering pillars, shown through real open-source systems. Hover to slow a row, drag to explore, click to see every demo.
+        <p class="services-sub reveal-up" data-delay="100">
+          My four engineering pillars, shown through real open-source systems. Hover to slow a row, swipe or drag to explore, click to see every demo.
         </p>
       </div>
 
@@ -222,7 +203,7 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 6: EXPERIENCE (Rolling KPI Counters + Coral Line + Jet-Black Hover Inversion!)
+         SECTION 6: EXPERIENCE (Rolling KPIs + Coral Progress Bar + Black Inversion!)
          ======================================================================= -->
     <section class="experience-section" id="experience">
       <div class="container">
@@ -247,19 +228,18 @@
           <div class="exp-progress-track" aria-hidden="true">
             <div class="exp-progress-bar" id="expProgressBar"></div>
           </div>
-
           <div class="exp-list" id="expList"></div>
         </div>
       </div>
     </section>
 
     <!-- =======================================================================
-         SECTION 7: ENGINEERING HIGHLIGHTS (Silky Horizontal Ticker + Simulator Trigger)
+         SECTION 7: ENGINEERING HIGHLIGHTS (GPU Lerp Ticker + Simulator Trigger)
          ======================================================================= -->
     <section class="highlights-section" id="highlights">
       <div class="container highlights-head">
         <h3 class="sub-heading reveal-up">Engineering Highlights</h3>
-        <button class="sim-launch-btn reveal-up" id="openSimulatorBtn" type="button" data-delay="80">
+        <button class="sim-launch-btn reveal-up" id="openSimulatorBtn" type="button" data-delay="60">
           <span>Run Live RAG Simulator</span>
           <span class="sq-arrow" aria-hidden="true">↗</span>
         </button>
@@ -271,17 +251,17 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 8: CONTACT ("Let's build." Split Info + Interactive Glow Dark Form Card)
+         SECTION 8: CONTACT ("Let's build." Split Info + Interactive Glow Dark Card)
          ======================================================================= -->
     <section class="contact-section" id="contact">
       <div class="container contact-grid">
         <div class="contact-left">
           <h2 class="display-xl reveal-blur">Let’s build.</h2>
-          <p class="contact-sub reveal-up" data-delay="100">
+          <p class="contact-sub reveal-up" data-delay="80">
             Have an AI system in mind, or a role to fill? Send the details and I’ll reply within a day.
           </p>
 
-          <div class="info-table reveal-up" data-delay="160">
+          <div class="info-table reveal-up" data-delay="140">
             <div class="info-row">
               <span class="info-key">Based in</span>
               <span class="info-val">Minia, Egypt</span>
@@ -315,7 +295,7 @@
           </div>
         </div>
 
-        <div class="contact-right reveal-up" data-delay="120">
+        <div class="contact-right reveal-up" data-delay="100">
           <form class="contact-card" id="contactForm">
             <div class="contact-card-glow" aria-hidden="true"></div>
             <div class="field-group">
@@ -349,7 +329,7 @@
         Systems.
       </div>
 
-      <div class="footer-col reveal-up" data-delay="120">
+      <div class="footer-col reveal-up" data-delay="100">
         <div class="footer-heading">/Quick links</div>
         <div class="footer-pills">
           <a href="#hero-section" class="footer-pill">Home</a>
@@ -359,7 +339,7 @@
         </div>
       </div>
 
-      <div class="footer-col reveal-up" data-delay="200">
+      <div class="footer-col reveal-up" data-delay="180">
         <div class="footer-heading">/Contact</div>
         <div class="footer-links">
           <button type="button" class="footer-link-btn" data-copy="mostafa6m666@gmail.com">mostafa6m666@gmail.com</button>
@@ -372,9 +352,7 @@
     <div class="footer-watermark reveal-watermark" aria-hidden="true">MOSTAFA</div>
   </footer>
 
-  <!-- =======================================================================
-       PROJECT ARCHITECTURE DEEP-DIVE MODAL (Also supports Category "See all N demos")
-       ======================================================================= -->
+  <!-- PROJECT ARCHITECTURE & CATEGORY GALLERY MODAL -->
   <div class="modal-backdrop" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <button class="modal-close" id="modalClose" type="button" aria-label="Close modal">✕</button>
@@ -385,9 +363,7 @@
     </div>
   </div>
 
-  <!-- =======================================================================
-       LIVE ARCHITECTURE SIMULATOR & DEVELOPER SHELL MODAL
-       ======================================================================= -->
+  <!-- LIVE ARCHITECTURE SIMULATOR & DEVELOPER SHELL MODAL -->
   <div class="modal-backdrop" id="labModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="labTitle">
     <div class="modal-card modal-card-wide">
       <button class="modal-close" id="labClose" type="button" aria-label="Close lab modal">✕</button>
@@ -443,7 +419,6 @@
     </div>
   </div>
 
-  <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
