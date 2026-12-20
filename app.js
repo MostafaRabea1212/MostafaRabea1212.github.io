@@ -220,13 +220,7 @@
      5. Quote Scrub + Experience Coral Bar + Mobile Active Row Highlight
      ========================================================================= */
   const quoteSection = document.getElementById('quote-section');
-  const quoteEl = document.getElementById('quoteText');
-  let quoteWords = [];
-  if (quoteEl) {
-    const raw = (quoteEl.dataset.text || quoteEl.textContent || '').trim();
-    quoteEl.innerHTML = raw.split(/\s+/).map((w) => `<span class="quote-word">${w}</span>`).join(' ');
-    quoteWords = Array.from(quoteEl.querySelectorAll('.quote-word'));
-  }
+  const quoteLines = Array.from(document.querySelectorAll('#quoteText .quote-line'));
   trackVis(quoteSection, false);
 
   const expSection = document.getElementById('experience');
@@ -234,8 +228,7 @@
   const expProgressBar = document.getElementById('expProgressBar');
   trackVis(expSection, false);
 
-  let quoteCurrentP = -1;
-  let quoteTargetP = 0;
+  let quoteLitLines = 1;
   let expCurrentP = -1;
   let expTargetP = 0;
   let expRowsCache = [];
@@ -245,9 +238,18 @@
     if (slotGeom) {
       flipTargetP = clamp(window.scrollY / slotGeom.scrollSpan, 0, 1);
     }
-    if (quoteSection && isVis(quoteSection)) {
+    if (quoteSection && quoteLines.length && isVis(quoteSection)) {
       const r = quoteSection.getBoundingClientRect();
-      quoteTargetP = clamp(-r.top / Math.max(1, r.height - vh), 0, 1);
+      // Fast, snappy line-by-line progression starting as soon as quote enters view!
+      const startY = vh * 0.48;
+      const span = Math.max(180, r.height - vh * 0.42);
+      const p = clamp((startY - r.top) / span, 0, 1);
+      // Always keep line 1 lit; reveal lines 2, 3, 4 rapidly across short scroll!
+      const litCount = Math.min(quoteLines.length, Math.max(1, 1 + Math.floor(p * quoteLines.length)));
+      if (litCount !== quoteLitLines) {
+        quoteLitLines = litCount;
+        quoteLines.forEach((line, idx) => line.classList.toggle('lit', idx < litCount));
+      }
     }
     if (expTimeline && isVis(expSection)) {
       const r = expTimeline.getBoundingClientRect();
@@ -1024,20 +1026,7 @@
       }
     }
 
-    // 3. Sticky Word-by-Word Quote Scrub (only updates DOM when Quote visible & moving!)
-    if (quoteWords.length && isVis(quoteSection)) {
-      const nextQ = reducedMotion ? quoteTargetP : lerp(quoteCurrentP < 0 ? quoteTargetP : quoteCurrentP, quoteTargetP, 0.18);
-      if (Math.abs(nextQ - quoteCurrentP) > 0.0005 || quoteCurrentP < 0) {
-        quoteCurrentP = Math.abs(quoteTargetP - nextQ) < 0.0005 ? quoteTargetP : nextQ;
-        const cursor = quoteCurrentP * (quoteWords.length + 2.4);
-        for (let i = 0; i < quoteWords.length; i++) {
-          const local = clamp((cursor - i) / 2.2, 0, 1);
-          quoteWords[i].style.opacity = (0.14 + local * 0.86).toFixed(2);
-        }
-      }
-    }
-
-    // 4. Experience Coral Progress Line (pure GPU scaleY — zero layout height reflow!)
+    // 3. Experience Coral Progress Line (pure GPU scaleY — zero layout height reflow!)
     if (expProgressBar && isVis(expSection)) {
       const nextE = reducedMotion ? expTargetP : lerp(expCurrentP < 0 ? expTargetP : expCurrentP, expTargetP, 0.16);
       if (Math.abs(nextE - expCurrentP) > 0.0005 || expCurrentP < 0) {

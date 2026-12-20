@@ -221,12 +221,12 @@ img, picture { display: block; max-width: 100%; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 12%;
+  object-position: center 10%;
 }
 
 .portrait-face img {
-  transform: scale(1.15);
-  transform-origin: center 22%;
+  transform: scale(1.22);
+  transform-origin: center 18%;
 }
 
 /* Front Face (Hero): Crisp Editorial Grayscale */
@@ -249,7 +249,7 @@ img, picture { display: block; max-width: 100%; }
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  padding: 106px clamp(20px, 3.6vw, 48px) 26px;
+  padding: 94px clamp(20px, 3.6vw, 48px) 22px;
 }
 
 #constellationCanvas {
@@ -278,7 +278,7 @@ img, picture { display: block; max-width: 100%; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px 0 8px;
+  padding: 14px 0 4px;
 }
 
 .hero-title-wrap {
@@ -350,9 +350,9 @@ img, picture { display: block; max-width: 100%; }
 }
 
 .hero-portrait-slot {
-  width: clamp(220px, 21vw, 305px);
-  aspect-ratio: 3 / 3.55;
-  border-radius: 16px;
+  width: clamp(275px, 26vw, 375px);
+  aspect-ratio: 3 / 3.45;
+  border-radius: 18px;
 }
 
 .hero-since {
@@ -425,8 +425,8 @@ img, picture { display: block; max-width: 100%; }
 
 .bio-grid {
   display: grid;
-  grid-template-columns: 1fr minmax(340px, 460px) 1fr;
-  gap: clamp(28px, 4vw, 60px);
+  grid-template-columns: 1fr minmax(420px, 540px) 1fr;
+  gap: clamp(24px, 3.5vw, 52px);
   align-items: center;
 }
 
@@ -457,9 +457,9 @@ img, picture { display: block; max-width: 100%; }
 
 .bio-portrait-slot {
   width: 100%;
-  max-width: 455px;
-  aspect-ratio: 3 / 3.9;
-  border-radius: 20px;
+  max-width: 535px;
+  aspect-ratio: 3 / 3.75;
+  border-radius: 22px;
 }
 
 .bio-col-right {
@@ -512,39 +512,48 @@ img, picture { display: block; max-width: 100%; }
 }
 
 /* ==========================================================================
-   SECTION 3: PINNED STICKY WORD-BY-WORD QUOTE REVEAL
+   SECTION 3: SNAPPY LINE-BY-LINE QUOTE REVEAL
    ========================================================================== */
 .quote-section {
   position: relative;
-  height: 190vh;
+  height: 124vh;
 }
 
 .quote-sticky {
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 92svh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 0;
+  padding: 36px 0;
 }
 
 .quote-text {
   font-family: var(--font-display);
   font-weight: 500;
-  font-size: clamp(1.75rem, 4.1vw, 58px);
-  line-height: 1.1;
+  font-size: clamp(1.7rem, 4vw, 56px);
+  line-height: 1.14;
   letter-spacing: -0.03em;
   text-align: center;
-  max-width: 1060px;
+  max-width: 1080px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.08em;
 }
 
-.quote-word {
-  display: inline-block;
+.quote-line {
+  display: block;
   color: var(--ink);
   opacity: 0.14;
-  margin-right: 0.24em;
+  transform: translateY(6px);
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.quote-line.lit {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 /* ==========================================================================
@@ -1362,9 +1371,9 @@ img, picture { display: block; max-width: 100%; }
   .bio-col-left { gap: 20px; padding: 0; }
   .bio-col-right { padding-top: 0; }
   .bio-portrait-slot {
-    width: min(350px, 88vw);
-    max-width: 88vw;
-    aspect-ratio: 3 / 3.9;
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 3 / 3.75;
   }
   .exp-row { grid-template-columns: 36px 110px 1fr auto; margin: 0 -14px; padding: 28px 14px; }
   .exp-tags { grid-column: 3 / -1; justify-content: flex-start; }
@@ -1381,11 +1390,11 @@ img, picture { display: block; max-width: 100%; }
   .floating-nav { width: 100%; }
 
   .hero-section {
-    padding: 96px 20px 24px;
+    padding: 86px 18px 20px;
   }
 
   .hero-stage {
-    padding: 24px 0 10px;
+    padding: 12px 0 6px;
   }
 
   .hero-headline {
@@ -1421,8 +1430,8 @@ img, picture { display: block; max-width: 100%; }
   .hero-portrait-slot {
     grid-area: portrait;
     justify-self: center;
-    width: min(252px, 68vw);
-    aspect-ratio: 3 / 3.55;
+    width: min(318px, 85vw);
+    aspect-ratio: 3 / 3.45;
   }
 
   .hero-year {
@@ -1440,9 +1449,9 @@ img, picture { display: block; max-width: 100%; }
     padding-bottom: 3px;
   }
 
-  /* Smooth Sticky Quote on Mobile */
-  .quote-section { height: 155vh; }
-  .quote-text { font-size: clamp(1.55rem, 6.4vw, 34px); }
+  /* Snappy Line-by-Line Quote on Mobile */
+  .quote-section { height: 118vh; }
+  .quote-text { font-size: clamp(1.45rem, 5.8vw, 32px); }
 
   /* Compact Reference-Style Mobile Service Cards (1.5+ Cards Visible Simultaneously!) */
   .service-row-wrap { padding: 24px 0 4px; }
@@ -1490,5 +1499,5 @@ img, picture { display: block; max-width: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal-blur, .reveal-up, .reveal-watermark, .reveal-stagger > * { filter: none; opacity: 1; transform: none; transition: none; }
-  .quote-word { opacity: 1 !important; }
+  .quote-line { opacity: 1 !important; transform: none !important; }
 }
