@@ -7,8 +7,8 @@
   const PROJECTS = [
     {
       id: 'multi-agent',
+      index: '01',
       title: 'LangChain Multi-Agent Research System',
-      emoji: '🤖',
       category: 'agentic',
       categoryLabel: 'Agentic AI',
       summary:
@@ -23,8 +23,8 @@
     },
     {
       id: 'mini-rag',
+      index: '02',
       title: 'Mini RAG System',
-      emoji: '📚',
       category: 'rag',
       categoryLabel: 'RAG & LLM Serving',
       summary:
@@ -39,8 +39,8 @@
     },
     {
       id: 'agentic-ai',
+      index: '03',
       title: 'Agentic AI & LangGraph Engineering Suite',
-      emoji: '🧠',
       category: 'agentic',
       categoryLabel: 'Agentic AI',
       summary:
@@ -55,8 +55,8 @@
     },
     {
       id: 'graduation-project',
+      index: '04',
       title: 'AI Defense Committee (Graduation Project)',
-      emoji: '🎓',
       category: 'agentic',
       categoryLabel: 'Flagship · Agentic AI',
       summary:
@@ -71,8 +71,8 @@
     },
     {
       id: 'arabic-llm-ft',
+      index: '05',
       title: 'Arabic News LLM Fine-Tuning & vLLM Serving',
-      emoji: '🗞️',
       category: 'rag',
       categoryLabel: 'RAG & LLM Serving',
       summary:
@@ -87,8 +87,8 @@
     },
     {
       id: 'bpe',
+      index: '06',
       title: 'Byte Pair Encoding (BPE) From Scratch',
-      emoji: '🔤',
       category: 'dl',
       categoryLabel: 'NLP & Deep Learning',
       summary:
@@ -102,8 +102,8 @@
     },
     {
       id: 'prompt-pytorch',
+      index: '07',
       title: 'Prompt Engineering & PyTorch Labs',
-      emoji: '💬',
       category: 'dl',
       categoryLabel: 'NLP & Deep Learning',
       summary:
@@ -118,116 +118,10 @@
     }
   ];
 
-  /* =========================================================================
-     2. Light-First Theme System
-     ========================================================================= */
-  const root = document.documentElement;
-  const savedTheme = localStorage.getItem('mr-theme-v2');
-  if (savedTheme === 'dark' || savedTheme === 'light') {
-    root.setAttribute('data-theme', savedTheme);
-  } else {
-    root.setAttribute('data-theme', 'light');
-  }
-
-  function toggleTheme() {
-    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-    root.setAttribute('data-theme', next);
-    localStorage.setItem('mr-theme-v2', next);
-    showToast(`Switched to ${next} theme`);
-  }
-
-  document.getElementById('themeToggle')?.addEventListener('click', toggleTheme);
-
-  /* =========================================================================
-     3. Bridge to 3D Character Power-Up Event (Handled by character3d.js)
-     ========================================================================= */
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function triggerCharacterPowerUp() {
-    window.dispatchEvent(new CustomEvent('mr:powerup'));
-  }
 
   /* =========================================================================
-     4. Subtle Light-First Interactive Particle Canvas
-     ========================================================================= */
-  const canvas = document.getElementById('bgCanvas');
-  if (canvas && !reducedMotion) {
-    const ctx = canvas.getContext('2d');
-    let width = 0;
-    let height = 0;
-    let dots = [];
-    const mouse = { x: -9999, y: -9999 };
-
-    function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const count = Math.min(48, Math.max(20, Math.floor((width * height) / 32000)));
-      dots = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: (Math.random() - 0.5) * 0.35,
-        r: Math.random() * 1.6 + 1.1
-      }));
-    }
-
-    window.addEventListener('resize', resize);
-    window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
-    window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
-    resize();
-
-    function drawBg() {
-      ctx.clearRect(0, 0, width, height);
-      const isDark = root.getAttribute('data-theme') === 'dark';
-      const dotColor = isDark ? 'rgba(16, 185, 129, 0.45)' : 'rgba(5, 150, 105, 0.36)';
-      const lineRGB = isDark ? '56, 189, 248' : '37, 99, 235';
-      const maxD = 140;
-
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        d.x += d.vx;
-        d.y += d.vy;
-        if (d.x < 0 || d.x > width) d.vx *= -1;
-        if (d.y < 0 || d.y > height) d.vy *= -1;
-
-        const dxm = mouse.x - d.x;
-        const dym = mouse.y - d.y;
-        const dm = Math.hypot(dxm, dym);
-        if (dm < 140 && dm > 1) {
-          d.x -= (dxm / dm) * 0.35;
-          d.y -= (dym / dm) * 0.35;
-        }
-
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = dotColor;
-        ctx.fill();
-
-        for (let j = i + 1; j < dots.length; j++) {
-          const o = dots[j];
-          const dist = Math.hypot(d.x - o.x, d.y - o.y);
-          if (dist < maxD) {
-            const alpha = (1 - dist / maxD) * (isDark ? 0.16 : 0.12);
-            ctx.beginPath();
-            ctx.moveTo(d.x, d.y);
-            ctx.lineTo(o.x, o.y);
-            ctx.strokeStyle = `rgba(${lineRGB}, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-        }
-      }
-      requestAnimationFrame(drawBg);
-    }
-    requestAnimationFrame(drawBg);
-  }
-
-  /* =========================================================================
-     5. Toast & Clipboard
+     2. Toast & Clipboard
      ========================================================================= */
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -237,13 +131,13 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
   }
 
   function copyText(text) {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard.writeText(text).then(
-        () => showToast(`Copied: ${text}`),
+        () => showToast(`COPIED: ${text}`),
         () => fallbackCopy(text)
       );
     } else {
@@ -258,7 +152,12 @@
     ta.style.opacity = '0';
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast(`Copied: ${text}`); } catch (_) { showToast(text); }
+    try {
+      document.execCommand('copy');
+      showToast(`COPIED: ${text}`);
+    } catch (_) {
+      showToast(text);
+    }
     ta.remove();
   }
 
@@ -267,8 +166,9 @@
   });
 
   /* =========================================================================
-     6. Scroll Progress, Active Nav & Mobile Drawer
+     3. Scroll Progress, Navbar State, Active Section & Mobile Drawer
      ========================================================================= */
+  const navbar = document.getElementById('navbar');
   const progressBar = document.getElementById('scrollProgress');
   const navLinks = Array.from(document.querySelectorAll('.nav-link'));
   const sections = navLinks.map((l) => document.querySelector(l.getAttribute('href'))).filter(Boolean);
@@ -278,8 +178,9 @@
     const maxScroll = doc.scrollHeight - doc.clientHeight;
     const pct = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
     if (progressBar) progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    navbar?.classList.toggle('scrolled', window.scrollY > 36);
 
-    const y = window.scrollY + 140;
+    const y = window.scrollY + 150;
     let activeId = '';
     for (const sec of sections) {
       if (sec.offsetTop <= y) activeId = `#${sec.id}`;
@@ -292,88 +193,23 @@
 
   const burgerBtn = document.getElementById('burgerBtn');
   const mobileDrawer = document.getElementById('mobileDrawer');
+
   function closeDrawer() {
     mobileDrawer?.classList.remove('open');
     mobileDrawer?.setAttribute('aria-hidden', 'true');
     burgerBtn?.setAttribute('aria-expanded', 'false');
   }
+
   burgerBtn?.addEventListener('click', () => {
     const open = mobileDrawer.classList.toggle('open');
     mobileDrawer.setAttribute('aria-hidden', String(!open));
     burgerBtn.setAttribute('aria-expanded', String(open));
   });
+
   document.querySelectorAll('.mobile-link').forEach((a) => a.addEventListener('click', closeDrawer));
 
   /* =========================================================================
-     7. Typewriter Kinetic Subtitles
-     ========================================================================= */
-  const typeTarget = document.getElementById('typewriter');
-  const phrases = [
-    'LangGraph Multi-Agent Workflows',
-    'Production RAG Backends (FastAPI + Qdrant)',
-    'Arabic LLM Fine-Tuning (LoRA + vLLM)',
-    'BPE Tokenizers & Deep Learning Systems'
-  ];
-  let pIdx = 0;
-  let cIdx = 0;
-  let deleting = false;
-
-  function tickTypewriter() {
-    if (!typeTarget) return;
-    const currentText = phrases[pIdx];
-    if (!deleting) {
-      cIdx++;
-      typeTarget.textContent = currentText.slice(0, cIdx);
-      if (cIdx === currentText.length) {
-        deleting = true;
-        setTimeout(tickTypewriter, 1800);
-        return;
-      }
-      setTimeout(tickTypewriter, 44);
-    } else {
-      cIdx--;
-      typeTarget.textContent = currentText.slice(0, cIdx);
-      if (cIdx === 0) {
-        deleting = false;
-        pIdx = (pIdx + 1) % phrases.length;
-        setTimeout(tickTypewriter, 300);
-        return;
-      }
-      setTimeout(tickTypewriter, 24);
-    }
-  }
-  tickTypewriter();
-
-  /* =========================================================================
-     8. Spotlight Cards & Magnetic Buttons
-     ========================================================================= */
-  function attachSpotlights() {
-    document.querySelectorAll('.spotlight-card').forEach((card) => {
-      if (card.dataset.spotlightBound) return;
-      card.dataset.spotlightBound = '1';
-      card.addEventListener('mousemove', (e) => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-      });
-    });
-  }
-  attachSpotlights();
-
-  if (!reducedMotion && window.matchMedia('(pointer: fine)').matches) {
-    document.querySelectorAll('.magnetic').forEach((el) => {
-      el.addEventListener('mousemove', (e) => {
-        const r = el.getBoundingClientRect();
-        const x = (e.clientX - r.left - r.width / 2) * 0.16;
-        const y = (e.clientY - r.top - r.height / 2) * 0.16;
-        el.style.transform = `translate(${x}px, ${y}px)`;
-      });
-      el.addEventListener('mouseleave', () => { el.style.transform = ''; });
-    });
-  }
-
-  /* =========================================================================
-     9. Live Architecture Simulator
+     4. Live Architecture Simulator
      ========================================================================= */
   const SCENARIOS = {
     rag: {
@@ -387,7 +223,7 @@
         'Generated grounded answer via modular LLM provider (OpenAI / Groq / Cohere).'
       ],
       final:
-        '✅ Mini-RAG Trace Complete: Async PDF/TXT ingestion chunks documents into MongoDB + Qdrant for fast bilingual Arabic/English Q&A across pluggable LLM providers.'
+        'Mini-RAG Trace Verified — Async PDF/TXT ingestion chunks documents into MongoDB + Qdrant for low-latency bilingual Arabic/English Q&A across pluggable LLM providers.'
     },
     agents: {
       latency: '810 ms',
@@ -396,11 +232,11 @@
         'Decomposed research topic into structured sub-questions.',
         'Encoded tool queries and constraints for multi-source search.',
         'Fetched evidence and cached structured findings across research tools.',
-        'LangGraph stateful router coordinated Writer Agent ↔ Evaluator Agent critique loop.',
+        'LangGraph stateful router coordinated Writer Agent <-> Evaluator Agent critique loop.',
         'Cleared quality guardrails and compiled final verified report.'
       ],
       final:
-        '✅ Multi-Agent Trace Complete: Specialized Research, Writer, and Evaluator agents collaborate iteratively so every section passes quality checks before delivery.'
+        'Multi-Agent Trace Verified — Specialized Research, Writer, and Evaluator agents iterate under quality guardrails until every section passes verification.'
     },
     finetune: {
       latency: '142 ms',
@@ -413,7 +249,7 @@
         'Returned structured Arabic output benchmarked with W&B tracking.'
       ],
       final:
-        '✅ Fine-Tuned Qwen2.5 Trace Complete: Trained on ~2,700 Arabic SFT samples via LLaMA-Factory (LoRA r=64, BF16, cosine LR) and served via vLLM.'
+        'Fine-Tuned Qwen2.5 Trace Verified — Trained on ~2,700 Arabic SFT samples via LLaMA-Factory (LoRA r=64, BF16, cosine LR) and served via vLLM.'
     }
   };
 
@@ -453,19 +289,19 @@
         }
         pipeNodes[idx]?.classList.add('active');
         if (idx > 0) pipeWires[idx - 1]?.classList.add('active');
-        if (pipeOutput) pipeOutput.textContent = `[Stage 0${idx + 1}/05] ${txt}`;
-      }, idx * 450);
+        if (pipeOutput) pipeOutput.textContent = `[0${idx + 1}/05] ${txt}`;
+      }, idx * 420);
       pipelineTimers.push(t);
     });
 
     const endT = setTimeout(() => {
       pipeNodes[pipeNodes.length - 1]?.classList.remove('active');
       pipeNodes[pipeNodes.length - 1]?.classList.add('done');
-      if (pipeStatus) pipeStatus.textContent = 'STATUS: VERIFIED ✓';
+      if (pipeStatus) pipeStatus.textContent = 'STATUS: VERIFIED';
       if (pipeLatency) pipeLatency.textContent = `LATENCY: ${sc.latency}`;
       if (pipeTokens) pipeTokens.textContent = `TOKENS: ${sc.tokens}`;
       if (pipeOutput) pipeOutput.textContent = sc.final;
-    }, sc.stages.length * 450 + 240);
+    }, sc.stages.length * 420 + 220);
     pipelineTimers.push(endT);
   }
 
@@ -476,7 +312,7 @@
   runPipeline('rag');
 
   /* =========================================================================
-     10. Projects Rendering, Filter Tabs, Subtle 3D Tilt & Modal
+     5. Projects Rendering, Filter Tabs & Architecture Modal
      ========================================================================= */
   const projectsGrid = document.getElementById('projectsGrid');
 
@@ -490,10 +326,10 @@
     projectsGrid.innerHTML = list
       .map(
         (p) => `
-      <article class="card project-card spotlight-card" data-project-id="${p.id}">
+      <article class="panel project-card" data-project-id="${p.id}">
         <div class="project-top">
-          <div class="project-emoji" aria-hidden="true">${p.emoji}</div>
-          <span class="project-cat mono">${p.categoryLabel}</span>
+          <span class="project-index mono">${p.index}</span>
+          <span class="project-cat mono">${escapeHtml(p.categoryLabel)}</span>
         </div>
         <h3>${escapeHtml(p.title)}</h3>
         <p>${escapeHtml(p.summary)}</p>
@@ -508,23 +344,8 @@
       )
       .join('');
 
-    attachSpotlights();
-    attachCardTilt();
     projectsGrid.querySelectorAll('[data-open-modal]').forEach((btn) => {
       btn.addEventListener('click', () => openProjectModal(btn.dataset.openModal));
-    });
-  }
-
-  function attachCardTilt() {
-    if (reducedMotion || !window.matchMedia('(pointer: fine)').matches) return;
-    document.querySelectorAll('.project-card').forEach((card) => {
-      card.addEventListener('mousemove', (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.transform = `perspective(900px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 4.5).toFixed(2)}deg) translateY(-3px)`;
-      });
-      card.addEventListener('mouseleave', () => { card.style.transform = ''; });
     });
   }
 
@@ -539,11 +360,12 @@
   renderProjects('all');
 
   const projectModal = document.getElementById('projectModal');
+
   function openProjectModal(id) {
     const p = PROJECTS.find((item) => item.id === id);
     if (!p || !projectModal) return;
-    document.getElementById('modalCategory').textContent = `// ${p.categoryLabel.toUpperCase()}`;
-    document.getElementById('modalTitle').textContent = `${p.emoji} ${p.title}`;
+    document.getElementById('modalCategory').textContent = `${p.index} / ${p.categoryLabel.toUpperCase()}`;
+    document.getElementById('modalTitle').textContent = p.title;
     document.getElementById('modalDesc').textContent = p.summary;
     document.getElementById('modalHighlights').innerHTML = p.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('');
     document.getElementById('modalTags').innerHTML = p.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join('');
@@ -551,15 +373,19 @@
     projectModal.classList.add('open');
     projectModal.setAttribute('aria-hidden', 'false');
   }
+
   function closeProjectModal() {
     projectModal?.classList.remove('open');
     projectModal?.setAttribute('aria-hidden', 'true');
   }
+
   document.getElementById('modalClose')?.addEventListener('click', closeProjectModal);
-  projectModal?.addEventListener('click', (e) => { if (e.target === projectModal) closeProjectModal(); });
+  projectModal?.addEventListener('click', (e) => {
+    if (e.target === projectModal) closeProjectModal();
+  });
 
   /* =========================================================================
-     11. Interactive Developer Shell
+     6. Interactive Developer Console
      ========================================================================= */
   const termOutput = document.getElementById('terminalOutput');
   const termForm = document.getElementById('terminalForm');
@@ -574,7 +400,6 @@
       '  rag-demo    — Jump to live Architecture Simulator',
       '  education   — Degree & DeepLearning.AI certifications',
       '  contact     — Email, WhatsApp & GitHub',
-      '  theme       — Switch light / dark mode',
       '  clear       — Clear console'
     ],
     whoami: [
@@ -583,13 +408,13 @@
       'Specializing in Multi-Agent Systems, Production RAG, LLM Fine-Tuning & NLP.'
     ],
     projects: [
-      '1. LangChain-Multi-Agent-Research-System  [Python · LangChain]',
-      '2. mini-rag                               [FastAPI · Qdrant · MongoDB · Docker]',
-      '3. AgenticAI                              [LangGraph · HITL · Pydantic · AsyncIO]',
-      '4. Graduation-project                     [AI Defense Committee]',
-      '5. Arabic News Qwen2.5-1.5B Fine-Tuning   [LoRA r=64 · LLaMA-Factory · vLLM]',
-      '6. BYTE_PAIR_ENCODING                     [BPE Subword Tokenizer from scratch]',
-      '7. Prompt-Engineering-using-LangChain     [Memory · Few-Shot · Local/API LLMs]'
+      '01. LangChain-Multi-Agent-Research-System  [Python · LangChain]',
+      '02. mini-rag                               [FastAPI · Qdrant · MongoDB · Docker]',
+      '03. AgenticAI                              [LangGraph · HITL · Pydantic · AsyncIO]',
+      '04. Graduation-project                     [AI Defense Committee]',
+      '05. Arabic News Qwen2.5-1.5B Fine-Tuning   [LoRA r=64 · LLaMA-Factory · vLLM]',
+      '06. BYTE_PAIR_ENCODING                     [BPE Subword Tokenizer from scratch]',
+      '07. Prompt-Engineering-using-LangChain     [Memory · Few-Shot · Local/API LLMs]'
     ],
     stack: [
       'GenAI / Agents : LangChain, LangGraph, RAG, LoRA/PEFT, LLaMA-Factory, vLLM',
@@ -626,13 +451,8 @@
       termOutput.innerHTML = '<div class="term-line term-muted"># Console cleared. Type \'help\' for commands.</div>';
       return;
     }
-    if (cmd === 'theme') {
-      toggleTheme();
-      appendLine('Visual theme toggled.', 'term-out term-accent');
-      return;
-    }
     if (cmd === 'rag-demo') {
-      appendLine('Scrolling to Live Agentic RAG Simulator...', 'term-out term-accent');
+      appendLine('Jumping to Live Architecture Telemetry...', 'term-out term-accent');
       document.getElementById('pipeline')?.scrollIntoView({ behavior: 'smooth' });
       setTimeout(() => runPipeline(currentScenario), 420);
       return;
@@ -654,7 +474,7 @@
   document.getElementById('termClearBtn')?.addEventListener('click', () => runCommand('clear'));
 
   /* =========================================================================
-     12. Scroll Reveal & Metric Counters (With Safe Fallback)
+     7. Scroll Reveal & Architectural Metric Counters
      ========================================================================= */
   const revealEls = Array.from(document.querySelectorAll('.reveal'));
   const counters = Array.from(document.querySelectorAll('[data-count]'));
@@ -664,16 +484,24 @@
     el.dataset.counted = '1';
     const targetVal = Number(el.dataset.count) || 0;
     const suffix = el.dataset.suffix || '';
+    const pad = targetVal < 10 ? 2 : 0;
+
+    function fmt(val) {
+      const str = pad ? String(val).padStart(pad, '0') : val.toLocaleString();
+      return `${str}${suffix}`;
+    }
+
     if (reducedMotion) {
-      el.textContent = `${targetVal.toLocaleString()}${suffix}`;
+      el.textContent = fmt(targetVal);
       return;
     }
-    const duration = 1000;
+
+    const duration = 950;
     const start = performance.now();
     function frame(now) {
       const p = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = `${Math.round(eased * targetVal).toLocaleString()}${suffix}`;
+      el.textContent = fmt(Math.round(eased * targetVal));
       if (p < 1) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
@@ -709,29 +537,27 @@
     setTimeout(() => {
       revealEls.forEach((el) => el.classList.add('visible'));
       counters.forEach((c) => animateCounter(c));
-    }, 2200);
+    }, 1800);
   } else {
     revealEls.forEach((el) => el.classList.add('visible'));
     counters.forEach((c) => animateCounter(c));
   }
 
   /* =========================================================================
-     13. Command Palette (Ctrl + K)
+     8. Command Palette (Ctrl + K)
      ========================================================================= */
   const cmdModal = document.getElementById('cmdModal');
   const cmdInput = document.getElementById('cmdInput');
   const cmdList = document.getElementById('cmdList');
 
   const PALETTE_ACTIONS = [
-    { label: 'Jump to About & Craft', hint: '#about', run: () => jumpTo('#about') },
-    { label: 'Jump to Architecture Simulator', hint: '#pipeline', run: () => jumpTo('#pipeline') },
-    { label: 'Jump to Projects', hint: '#projects', run: () => jumpTo('#projects') },
-    { label: 'Jump to Technical Stack', hint: '#skills', run: () => jumpTo('#skills') },
-    { label: 'Jump to Interactive Console', hint: '#terminal', run: () => jumpTo('#terminal') },
-    { label: 'Jump to Education', hint: '#education', run: () => jumpTo('#education') },
-    { label: 'Jump to Contact', hint: '#contact', run: () => jumpTo('#contact') },
-    { label: 'Power Up Hero Character ⚡', hint: 'Animation', run: () => { jumpTo('#top'); setTimeout(triggerCharacterPowerUp, 350); } },
-    { label: 'Toggle Light / Dark Mode', hint: 'Theme', run: toggleTheme },
+    { label: '01 / Jump to About & Craft', hint: '#about', run: () => jumpTo('#about') },
+    { label: '02 / Jump to Live Architecture Simulator', hint: '#pipeline', run: () => jumpTo('#pipeline') },
+    { label: '03 / Jump to Selected Projects', hint: '#projects', run: () => jumpTo('#projects') },
+    { label: '04 / Jump to Technical Stack', hint: '#skills', run: () => jumpTo('#skills') },
+    { label: '05 / Jump to Interactive Console', hint: '#terminal', run: () => jumpTo('#terminal') },
+    { label: '06 / Jump to Education & Credentials', hint: '#education', run: () => jumpTo('#education') },
+    { label: '07 / Jump to Contact', hint: '#contact', run: () => jumpTo('#contact') },
     { label: 'Copy Email (mostafa6m666@gmail.com)', hint: 'Clipboard', run: () => copyText('mostafa6m666@gmail.com') },
     { label: 'Open GitHub Profile (@MostafaRabea1212)', hint: 'External', run: () => window.open('https://github.com/MostafaRabea1212', '_blank', 'noopener') },
     { label: 'Open Mini-RAG Repository', hint: 'GitHub', run: () => window.open('https://github.com/MostafaRabea1212/mini-rag', '_blank', 'noopener') },
@@ -775,6 +601,7 @@
     renderCmdList('');
     setTimeout(() => cmdInput.focus(), 40);
   }
+
   function closeCmdModal() {
     cmdModal?.classList.remove('open');
     cmdModal?.setAttribute('aria-hidden', 'true');
@@ -782,7 +609,9 @@
 
   document.getElementById('cmdTrigger')?.addEventListener('click', openCmdModal);
   cmdInput?.addEventListener('input', () => renderCmdList(cmdInput.value));
-  cmdModal?.addEventListener('click', (e) => { if (e.target === cmdModal) closeCmdModal(); });
+  cmdModal?.addEventListener('click', (e) => {
+    if (e.target === cmdModal) closeCmdModal();
+  });
 
   window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
