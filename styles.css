@@ -221,7 +221,12 @@ img, picture { display: block; max-width: 100%; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 14%;
+  object-position: center 12%;
+}
+
+.portrait-face img {
+  transform: scale(1.15);
+  transform-origin: center 22%;
 }
 
 /* Front Face (Hero): Crisp Editorial Grayscale */
@@ -273,7 +278,7 @@ img, picture { display: block; max-width: 100%; }
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 40px 0 18px;
+  padding: 24px 0 8px;
 }
 
 .hero-title-wrap {
@@ -345,9 +350,9 @@ img, picture { display: block; max-width: 100%; }
 }
 
 .hero-portrait-slot {
-  width: clamp(168px, 15vw, 212px);
+  width: clamp(220px, 21vw, 305px);
   aspect-ratio: 3 / 3.55;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .hero-since {
@@ -420,8 +425,8 @@ img, picture { display: block; max-width: 100%; }
 
 .bio-grid {
   display: grid;
-  grid-template-columns: 1fr minmax(280px, 344px) 1fr;
-  gap: clamp(28px, 4.5vw, 68px);
+  grid-template-columns: 1fr minmax(340px, 460px) 1fr;
+  gap: clamp(28px, 4vw, 60px);
   align-items: center;
 }
 
@@ -452,9 +457,9 @@ img, picture { display: block; max-width: 100%; }
 
 .bio-portrait-slot {
   width: 100%;
-  max-width: 336px;
-  aspect-ratio: 3 / 4;
-  border-radius: 18px;
+  max-width: 455px;
+  aspect-ratio: 3 / 3.9;
+  border-radius: 20px;
 }
 
 .bio-col-right {
@@ -1357,9 +1362,9 @@ img, picture { display: block; max-width: 100%; }
   .bio-col-left { gap: 20px; padding: 0; }
   .bio-col-right { padding-top: 0; }
   .bio-portrait-slot {
-    width: 268px;
-    max-width: 78vw;
-    aspect-ratio: 3 / 4;
+    width: min(350px, 88vw);
+    max-width: 88vw;
+    aspect-ratio: 3 / 3.9;
   }
   .exp-row { grid-template-columns: 36px 110px 1fr auto; margin: 0 -14px; padding: 28px 14px; }
   .exp-tags { grid-column: 3 / -1; justify-content: flex-start; }
@@ -1416,7 +1421,7 @@ img, picture { display: block; max-width: 100%; }
   .hero-portrait-slot {
     grid-area: portrait;
     justify-self: center;
-    width: 176px;
+    width: min(252px, 68vw);
     aspect-ratio: 3 / 3.55;
   }
 
