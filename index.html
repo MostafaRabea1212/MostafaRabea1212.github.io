@@ -3,600 +3,446 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MOSTAFA — AI &amp; Agentic Systems Engineer</title>
-  <meta name="description" content="Portfolio of Mostafa Rabea Shabaan — AI &amp; Machine Learning Engineer specializing in Generative AI, Agentic Systems (LangChain &amp; LangGraph), Production RAG pipelines, LLM Fine-Tuning, and NLP." />
-  <meta property="og:title" content="Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer" />
-  <meta property="og:description" content="Generative AI, Multi-Agent Systems, Production RAG, Arabic LLM Fine-Tuning &amp; NLP Engineering." />
+  <title>Mostafa — AI Engineer</title>
+  <meta name="description" content="Mostafa Rabea Shabaan — AI Engineer based in Egypt building generative AI systems, LangGraph multi-agent workflows, bilingual RAG backends, and LoRA fine-tuned LLMs served on vLLM." />
+  <meta property="og:title" content="Mostafa — AI Engineer" />
+  <meta property="og:description" content="Generative AI, Multi-Agent Systems, Production RAG, Arabic LLM Fine-Tuning &amp; First-Principles NLP." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23050608'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%23FF1F6E' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='300' font-size='26' letter-spacing='2' fill='%23ffffff'%3EMR%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d0d0f'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='26' fill='%23faf7f3'%3EMR%3C/text%3E%3Ccircle cx='51' cy='14' r='4.5' fill='%23eb4d6d'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@200;300;400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Single-Accent Scroll Progress Hairline -->
-  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  <!-- Subtle Paper-Grain Editorial Overlay (Matches Reference Texture) -->
+  <div class="grain-overlay" aria-hidden="true"></div>
 
-  <!-- Subtle 12-Column Architectural Background Guides -->
-  <div class="grid-backdrop" aria-hidden="true">
-    <div class="container grid-12 grid-backdrop-inner">
-      <span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span>
-      <span></span><span></span><span></span><span></span>
-    </div>
-  </div>
-
-  <!-- Minimal Architectural Navbar (Aligned to 12-Column Grid) -->
-  <header class="navbar" id="navbar">
-    <div class="container grid-12 nav-grid">
-      <a href="#top" class="brand" aria-label="Mostafa Rabea Home">MOSTAFA</a>
-
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#about" class="nav-link">About</a>
-        <a href="#pipeline" class="nav-link">Architecture</a>
-        <a href="#projects" class="nav-link">Projects</a>
-        <a href="#skills" class="nav-link">Stack</a>
-        <a href="#terminal" class="nav-link">Console</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button class="cmd-trigger mono" id="cmdTrigger" type="button" aria-label="Open Command Palette">
-          <span>⌘K</span>
-        </button>
-        <a href="#contact" class="nav-cta">Contact</a>
-        <button class="burger" id="burgerBtn" type="button" aria-label="Toggle mobile menu" aria-expanded="false">
-          <span></span><span></span>
+  <!-- =======================================================================
+       FLOATING CENTERED DARK PILL NAVBAR (Morphs Smoothly on Click)
+       ======================================================================= -->
+  <header class="floating-nav-wrap">
+    <nav class="floating-nav" id="floatingNav" aria-label="Primary Navigation">
+      <div class="fnav-top">
+        <a href="#hero-section" class="fnav-brand">Mostafa</a>
+        <button class="fnav-toggle" id="navToggle" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="dots-icon" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </span>
+          <svg class="close-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
         </button>
       </div>
-    </div>
+      <div class="fnav-menu" id="fnavMenu" aria-hidden="true">
+        <a href="#bio-section" class="fnav-pill">About</a>
+        <a href="#services" class="fnav-pill">Services</a>
+        <a href="#experience" class="fnav-pill">Experience</a>
+        <a href="#contact" class="fnav-pill">Contact</a>
+      </div>
+    </nav>
   </header>
 
-  <!-- Mobile Navigation Drawer -->
-  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
-    <nav class="mobile-nav">
-      <a href="#about" class="mobile-link">01 / About</a>
-      <a href="#pipeline" class="mobile-link">02 / Architecture</a>
-      <a href="#projects" class="mobile-link">03 / Projects</a>
-      <a href="#skills" class="mobile-link">04 / Stack</a>
-      <a href="#terminal" class="mobile-link">05 / Console</a>
-      <a href="#education" class="mobile-link">06 / Education</a>
-      <a href="#contact" class="mobile-link mobile-link-accent">07 / Contact</a>
-    </nav>
-  </div>
+  <main>
+    <!-- =======================================================================
+         SECTION 1: HERO (Constellation Canvas + Giant AI ENGINEER + 3D Icons + Portrait)
+         ======================================================================= -->
+    <section class="hero-section" id="hero-section">
+      <canvas id="constellationCanvas" aria-hidden="true"></canvas>
 
-  <main id="top">
-    <!-- ===================================================================
-         HERO — Retro Cyberpunk Editorial · Portrait Free · Text Behind Head
-         =================================================================== -->
-    <section class="hero">
-      <!-- Atmospheric Light Coming From the Portrait Side -->
-      <div class="hero-light-field" aria-hidden="true">
-        <div class="light-cool"></div>
-        <div class="light-accent"></div>
-      </div>
+      <div class="hero-inner">
+        <div class="hero-stage">
+          <!-- Center Massive Headline + Overlaid Glossy 3D Chrome Icons -->
+          <div class="hero-title-wrap">
+            <!-- 3D Glossy 4-Point Sparkle overlaid on top-left of 'A' -->
+            <div class="hero-icon-star" aria-hidden="true">
+              <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="starRim" x1="16" y1="14" x2="120" y2="124" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#c4b5fd"/>
+                    <stop offset="28%" stop-color="#e2e8f0"/>
+                    <stop offset="65%" stop-color="#4b5563"/>
+                    <stop offset="100%" stop-color="#09090b"/>
+                  </linearGradient>
+                  <linearGradient id="starFace" x1="30" y1="22" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#27272a"/>
+                    <stop offset="45%" stop-color="#0d0d10"/>
+                    <stop offset="100%" stop-color="#040405"/>
+                  </linearGradient>
+                  <filter id="iconShadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="4" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.28"/>
+                  </filter>
+                </defs>
+                <!-- Extruded 3D Metallic Back Rim -->
+                <path d="M74 10 C77 45 95 63 130 66 C95 69 77 87 74 122 C71 87 53 69 18 66 C53 63 71 45 74 10 Z" fill="url(#starRim)" filter="url(#iconShadow)"/>
+                <!-- Glossy Obsidian Front Face -->
+                <path d="M68 14 C71 48 88 65 122 68 C88 71 71 88 68 122 C65 88 48 71 14 68 C48 65 65 48 68 14 Z" fill="url(#starFace)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+                <!-- Subtle Specular Glint -->
+                <path d="M68 24 C70 46 80 58 98 63 C79 62 70 50 68 24 Z" fill="rgba(226,232,240,0.22)"/>
+              </svg>
+            </div>
 
-      <!-- Portrait Free of Any Card — Full Hero Height on Right (z-index: 3, in front of giant title!) -->
-      <div class="hero-portrait-layer" aria-hidden="true">
-        <img
-          src="assets/mostafa-hero.png"
-          alt="Mostafa Rabea Shabaan — AI &amp; Machine Learning Engineer"
-          class="hero-portrait-img"
-          width="979"
-          height="1260"
-          fetchpriority="high"
-        />
-      </div>
+            <h1 class="hero-headline">AI ENGINEER</h1>
 
-      <div class="container hero-shell">
-        <!-- Giant Identity Display Headline Passing Behind the Portrait (z-index: 2) -->
-        <div class="grid-12 hero-identity-row">
-          <h1 class="hero-display">
-            MOSTAFA<span class="sr-only"> Rabea Shabaan — AI &amp; Agentic Systems Engineer</span>
-          </h1>
-        </div>
-
-        <!-- Foreground Hierarchy: Message -> Details -> Primary Accent CTA (z-index: 4) -->
-        <div class="grid-12 hero-content-row">
-          <div class="hero-copy">
-            <p class="hero-tagline">
-              Agentic AI.<br />
-              Built for production.
-            </p>
-
-            <p class="hero-lead">
-              Mostafa Rabea Shabaan — AI &amp; Machine Learning Engineer designing stateful
-              LangGraph multi-agent workflows, bilingual Arabic/English RAG backends,
-              and LoRA fine-tuned LLMs served on vLLM.
-            </p>
-
-            <div class="hero-actions">
-              <a href="#projects" class="btn btn-accent">Explore Projects</a>
-              <a href="#pipeline" class="btn-ghost-link">
-                <span>See Architecture</span>
-                <span class="arrow" aria-hidden="true">↓</span>
-              </a>
+            <!-- 3D Glossy Lightning Bolt overlaid on bottom-right of 'R' -->
+            <div class="hero-icon-bolt" aria-hidden="true">
+              <svg viewBox="0 0 160 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="boltRim" x1="22" y1="16" x2="132" y2="164" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#a78bfa"/>
+                    <stop offset="32%" stop-color="#f1f5f9"/>
+                    <stop offset="68%" stop-color="#64748b"/>
+                    <stop offset="100%" stop-color="#09090b"/>
+                  </linearGradient>
+                  <linearGradient id="boltFace" x1="34" y1="24" x2="122" y2="156" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#27272a"/>
+                    <stop offset="50%" stop-color="#0d0d10"/>
+                    <stop offset="100%" stop-color="#050507"/>
+                  </linearGradient>
+                  <filter id="boltShadow" x="-20%" y="-20%" width="140%" height="140%">
+                    <feDropShadow dx="4" dy="12" stdDeviation="9" flood-color="#000000" flood-opacity="0.28"/>
+                  </filter>
+                </defs>
+                <!-- Extruded Chrome Rim -->
+                <path d="M98 14 L34 94 L76 96 L58 164 L128 76 L86 74 L98 14 Z" fill="url(#boltRim)" stroke="url(#boltRim)" stroke-width="6" stroke-linejoin="round" filter="url(#boltShadow)"/>
+                <!-- Glossy Dark Face -->
+                <path d="M104 18 L42 94 L82 96 L64 160 L132 76 L92 74 L104 18 Z" fill="url(#boltFace)" stroke="rgba(255,255,255,0.22)" stroke-width="1.3" stroke-linejoin="round"/>
+                <!-- Metallic Edge Specular -->
+                <path d="M100 28 L52 88 L64 88 L98 38 Z" fill="rgba(226,232,240,0.20)"/>
+              </svg>
             </div>
           </div>
         </div>
 
-        <!-- Strict 12-Column Bottom Metadata Bar (Replaces Redundant Top Badges) -->
-        <div class="hero-meta-bar">
-          <div class="grid-12 hero-meta-grid">
-            <div class="meta-cell meta-col-1">
-              <span class="meta-label mono">ROLE</span>
-              <span class="meta-value">AI &amp; ML Engineer</span>
-            </div>
-            <div class="meta-cell meta-col-2">
-              <span class="meta-label mono">SPECIALTY</span>
-              <span class="meta-value">LangGraph · RAG · vLLM</span>
-            </div>
-            <div class="meta-cell meta-col-3">
-              <span class="meta-label mono">AVAILABILITY</span>
-              <span class="meta-value">Egypt · Open to AI Roles</span>
-            </div>
-            <div class="meta-cell meta-col-coords mono">
-              <span class="meta-coords">28.1099° N · 30.7503° E</span>
-            </div>
+        <!-- Bottom Bar: ©2026 | Grayscale Studio Portrait | BUILDING SINCE 2023 -->
+        <div class="hero-bottom">
+          <div class="hero-year">©2026</div>
+
+          <div class="hero-portrait-card" id="heroPortrait">
+            <img
+              src="assets/mostafa-portrait.jpg"
+              alt="Mostafa Rabea Shabaan — AI Engineer"
+              width="980"
+              height="1306"
+              fetchpriority="high"
+            />
+          </div>
+
+          <div class="hero-since">BUILDING SINCE 2023</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 2: BIO ("Hey!" + Scroll-Tilted Full-Color Portrait + 3-Col Narrative)
+         ======================================================================= -->
+    <section class="bio-section" id="bio-section">
+      <div class="container bio-grid">
+        <div class="bio-col-left">
+          <h2 class="display-xl bio-hey" id="bioHey">Hey!</h2>
+          <p class="bio-lead">
+            <strong>I’m Mostafa Rabea Shabaan, an AI engineer based in Egypt,</strong> building generative AI systems, multi-agent workflows, and the production RAG backends behind them.
+          </p>
+        </div>
+
+        <div class="bio-col-center">
+          <div class="bio-portrait-stage" id="bioPortraitStage">
+            <img
+              src="assets/mostafa-portrait.jpg"
+              alt="Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer"
+              width="980"
+              height="1306"
+            />
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- Minimal Technical Ticker -->
-    <section class="marquee-band" aria-label="Core AI Engineering Stack">
-      <div class="marquee-track">
-        <div class="marquee-items mono">
-          <span>Python</span><span>PyTorch</span><span>LangChain</span><span>LangGraph</span>
-          <span>Production RAG</span><span>FastAPI</span><span>Qdrant</span><span>MongoDB</span>
-          <span>LoRA / PEFT</span><span>LLaMA-Factory</span><span>vLLM</span><span>Hugging Face</span>
-          <span>Pydantic</span><span>AsyncIO</span><span>BPE Tokenization</span><span>Docker</span>
-          <span>Weights &amp; Biases</span><span>Prompt Engineering</span>
-        </div>
-        <div class="marquee-items mono" aria-hidden="true">
-          <span>Python</span><span>PyTorch</span><span>LangChain</span><span>LangGraph</span>
-          <span>Production RAG</span><span>FastAPI</span><span>Qdrant</span><span>MongoDB</span>
-          <span>LoRA / PEFT</span><span>LLaMA-Factory</span><span>vLLM</span><span>Hugging Face</span>
-          <span>Pydantic</span><span>AsyncIO</span><span>BPE Tokenization</span><span>Docker</span>
-          <span>Weights &amp; Biases</span><span>Prompt Engineering</span>
+        <div class="bio-col-right">
+          <p class="body-lg">
+            Over 3+ years of focused AI engineering I’ve built across generative AI, stateful LangGraph orchestration, Arabic LLM fine-tuning, and containerized FastAPI backends — shipping end-to-end systems from first principles, not API glue.
+          </p>
+          <p class="body-lg">
+            From implementing Byte Pair Encoding from scratch to serving LoRA fine-tuned Qwen2.5 models on vLLM and architecting the AI Defense Committee multi-agent graduation system at Minia National University.
+          </p>
+          <a href="#services" class="view-services-link">
+            <span>View Services</span>
+            <span class="sq-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         01 / ABOUT & ENGINEERING CRAFT (12-COLUMN EDITORIAL LAYOUT)
-         =================================================================== -->
-    <section class="section" id="about">
+    <!-- =======================================================================
+         SECTION 3: SCROLL-SCRUBBED WORD-BY-WORD EDITORIAL STATEMENT
+         ======================================================================= -->
+    <section class="quote-section" id="quote-section">
+      <div class="quote-sticky">
+        <div class="container">
+          <p class="quote-text" id="quoteText" data-text="From model to production. Multi-agent systems, bilingual RAG pipelines and fine-tuned LLMs, deployed on clean backend infrastructure built for reliability, low latency and real users.">
+            From model to production. Multi-agent systems, bilingual RAG pipelines and fine-tuned LLMs, deployed on clean backend infrastructure built for reliability, low latency and real users.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 4: TWO-ROW DARK PILL TECH STACK MARQUEE (ZERO BROKEN ICONS)
+         ======================================================================= -->
+    <section class="tech-marquee-section" aria-label="Core AI Engineering Stack">
+      <div class="marquee-row marquee-left">
+        <div class="marquee-track" id="techRow1"></div>
+      </div>
+      <div class="marquee-row marquee-right">
+        <div class="marquee-track" id="techRow2"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 5: SERVICES & PROJECTS (4 Horizontal Draggable Marquee Rows)
+         ======================================================================= -->
+    <section class="services-section" id="services">
+      <div class="container services-head">
+        <h2 class="display-xl reveal-blur">Services &amp;<br />Projects</h2>
+        <p class="services-sub">
+          My four engineering pillars, shown through real open-source systems. Hover to slow a row, drag to explore, click any card to inspect architecture.
+        </p>
+      </div>
+
+      <div class="services-rows" id="servicesRows"></div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 6: EXPERIENCE & MILESTONES (KPIs + Coral Scroll Progress Line)
+         ======================================================================= -->
+    <section class="experience-section" id="experience">
       <div class="container">
-        <div class="grid-12 section-head reveal">
-          <div class="col-span-12">
-            <span class="eyebrow mono">01 / ABOUT &amp; CRAFT</span>
-            <h2 class="section-title">First-Principles AI.<br />Production Systems.</h2>
+        <h2 class="display-xl reveal-blur exp-title">Experience</h2>
+
+        <div class="exp-kpis">
+          <div class="kpi-item">
+            <div class="kpi-num">09</div>
+            <div class="kpi-label">Open-source AI repos</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-num">12</div>
+            <div class="kpi-label">LangGraph workflows</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-num kpi-accent">01</div>
+            <div class="kpi-label">Active flagship AI system</div>
           </div>
         </div>
 
-        <div class="grid-12 about-grid">
-          <div class="about-narrative reveal">
-            <article class="panel panel-padded">
-              <span class="micro-kicker mono">ENGINEERING PROFILE</span>
-              <h3 class="panel-heading">From Tokenizer Internals to Containerized Multi-Agent APIs</h3>
-              <p class="body-copy">
-                I'm an <strong>Artificial Intelligence undergraduate</strong> at the Faculty of Computers and Artificial Intelligence,
-                <strong>Minia National University</strong> (Expected 2027), specializing in <strong>LLMs, Agentic AI, and Production RAG</strong>.
-              </p>
-              <p class="body-copy">
-                Rather than treating AI as black-box API glue, I engineer from the ground up: implementing <strong>Byte Pair Encoding</strong> from scratch,
-                fine-tuning <strong>Qwen2.5-1.5B with LoRA</strong> on Arabic SFT datasets, orchestrating stateful <strong>LangGraph multi-agent pipelines</strong>
-                with human-in-the-loop guardrails, and serving bilingual RAG backends with <strong>FastAPI, Qdrant, MongoDB, and Docker</strong>.
-              </p>
-            </article>
-
-            <article class="panel panel-padded flagship-panel">
-              <span class="micro-kicker mono">FLAGSHIP GRADUATION PROJECT</span>
-              <h3 class="panel-heading">AI Defense Committee</h3>
-              <p class="body-copy">
-                Architecting an AI-driven multi-agent academic defense and project evaluation system — combining structured document analysis,
-                adversarial critique agents, and verifiable scoring rubrics.
-              </p>
-              <div class="principles-strip mono">
-                <span>Async-First APIs</span>
-                <span>Pydantic Schemas</span>
-                <span>Eval-Driven Loops</span>
-                <span>Dockerized Serving</span>
-              </div>
-              <a href="https://github.com/MostafaRabea1212/Graduation-project" target="_blank" rel="noopener noreferrer" class="inline-action mono">
-                Read Graduation Documentation ↗
-              </a>
-            </article>
+        <div class="exp-timeline" id="expTimeline">
+          <div class="exp-progress-track" aria-hidden="true">
+            <div class="exp-progress-bar" id="expProgressBar"></div>
           </div>
 
-          <aside class="about-metrics reveal" data-delay="90">
-            <div class="metric-block">
-              <div class="metric-num" data-count="9" data-suffix="+">0</div>
-              <div class="metric-title">Open-Source AI Repos</div>
-              <div class="metric-meta mono">LangGraph · RAG · BPE · PyTorch</div>
-            </div>
-            <div class="metric-block">
-              <div class="metric-num" data-count="2700" data-suffix="+">0</div>
-              <div class="metric-title">Arabic SFT Samples</div>
-              <div class="metric-meta mono">Qwen2.5-1.5B · LoRA r=64 · vLLM</div>
-            </div>
-            <div class="metric-block">
-              <div class="metric-num" data-count="12" data-suffix="+">0</div>
-              <div class="metric-title">LangGraph Workflows</div>
-              <div class="metric-meta mono">HITL · Persistence · Subgraphs</div>
-            </div>
-          </aside>
+          <div class="exp-list" id="expList"></div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================
-         02 / LIVE SYSTEM ARCHITECTURE SIMULATOR
-         =================================================================== -->
-    <section class="section section-surface" id="pipeline">
-      <div class="container">
-        <div class="grid-12 section-head reveal">
-          <div class="col-span-8">
-            <span class="eyebrow mono">02 / LIVE ARCHITECTURE</span>
-            <h2 class="section-title">Interactive Agentic<br />RAG Telemetry</h2>
-          </div>
-          <div class="col-span-4 section-aside">
-            <p class="body-copy">
-              Select a production system I've engineered to trace execution stages, latency, and token flow in real time.
-            </p>
-          </div>
-        </div>
+    <!-- =======================================================================
+         SECTION 7: ENGINEERING HIGHLIGHTS (Exact Horizontal Editorial Card Strip)
+         ======================================================================= -->
+    <section class="highlights-section" id="highlights">
+      <div class="container highlights-head">
+        <h3 class="sub-heading">Engineering Highlights</h3>
+        <button class="sim-launch-btn" id="openSimulatorBtn" type="button">
+          <span>Run Live RAG Simulator</span>
+          <span class="sq-arrow" aria-hidden="true">↗</span>
+        </button>
+      </div>
 
-        <div class="panel pipeline-shell reveal">
-          <div class="scenario-tabs">
-            <button class="scenario-btn active" type="button" data-scenario="rag">
-              <span class="scenario-kicker mono">01 · MINI-RAG BACKEND</span>
-              <strong>Bilingual Arabic / English Document Q&amp;A</strong>
+      <div class="highlights-marquee-wrap">
+        <div class="highlights-track" id="highlightsTrack"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         SECTION 8: CONTACT ("Let's build." Split Info + Dark Rounded Form Card)
+         ======================================================================= -->
+    <section class="contact-section" id="contact">
+      <div class="container contact-grid">
+        <div class="contact-left">
+          <h2 class="display-xl reveal-blur">Let’s build.</h2>
+          <p class="contact-sub">
+            Have an AI system in mind, or a role to fill? Send the details and I’ll reply within a day.
+          </p>
+
+          <div class="info-table">
+            <div class="info-row">
+              <span class="info-key">Based in</span>
+              <span class="info-val">Minia, Egypt</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Availability</span>
+              <span class="info-val">Open to AI roles · Internships &amp; Collabs</span>
+            </div>
+            <div class="info-row">
+              <span class="info-key">Languages</span>
+              <span class="info-val">Arabic (Native) · English</span>
+            </div>
+          </div>
+
+          <div class="social-row">
+            <a class="social-sq" href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile" title="GitHub">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.6.5.5 5.6.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.6 18.4.5 12 .5z"/></svg>
+            </a>
+            <button class="social-sq" type="button" data-copy="mostafa6m666@gmail.com" aria-label="Copy Email Address" title="Copy Email">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
             </button>
-            <button class="scenario-btn" type="button" data-scenario="agents">
-              <span class="scenario-kicker mono">02 · LANGCHAIN + LANGGRAPH</span>
-              <strong>Autonomous Multi-Agent Research &amp; Eval</strong>
+            <a class="social-sq" href="https://wa.me/201032237270" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            </a>
+            <button class="social-sq" type="button" id="openConsoleBtn" aria-label="Open Developer Shell" title="Interactive Developer Shell">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/></svg>
             </button>
-            <button class="scenario-btn" type="button" data-scenario="finetune">
-              <span class="scenario-kicker mono">03 · LORA + VLLM</span>
-              <strong>Fine-Tuned Qwen2.5-1.5B Arabic Serving</strong>
-            </button>
-          </div>
-
-          <div class="pipeline-stage-row">
-            <div class="pipe-node" data-step="0">
-              <div class="pipe-num mono">01</div>
-              <div class="pipe-name">API Ingestion</div>
-              <div class="pipe-tech mono">FastAPI · AsyncIO</div>
-            </div>
-            <div class="pipe-wire" data-conn="0"><span class="pipe-signal"></span></div>
-
-            <div class="pipe-node" data-step="1">
-              <div class="pipe-num mono">02</div>
-              <div class="pipe-name">BPE &amp; Embed</div>
-              <div class="pipe-tech mono">Tokenizer · Vectors</div>
-            </div>
-            <div class="pipe-wire" data-conn="1"><span class="pipe-signal"></span></div>
-
-            <div class="pipe-node" data-step="2">
-              <div class="pipe-num mono">03</div>
-              <div class="pipe-name">Vector Search</div>
-              <div class="pipe-tech mono">Qdrant · MongoDB</div>
-            </div>
-            <div class="pipe-wire" data-conn="2"><span class="pipe-signal"></span></div>
-
-            <div class="pipe-node" data-step="3">
-              <div class="pipe-num mono">04</div>
-              <div class="pipe-name">Agent Router</div>
-              <div class="pipe-tech mono">LangGraph · Pydantic</div>
-            </div>
-            <div class="pipe-wire" data-conn="3"><span class="pipe-signal"></span></div>
-
-            <div class="pipe-node" data-step="4">
-              <div class="pipe-num mono">05</div>
-              <div class="pipe-name">Serve &amp; Verify</div>
-              <div class="pipe-tech mono">vLLM · Guardrails</div>
-            </div>
-          </div>
-
-          <div class="telemetry-box">
-            <div class="telemetry-meta mono">
-              <span id="pipeStatus">STATUS: READY</span>
-              <span id="pipeLatency">LATENCY: —</span>
-              <span id="pipeTokens">TOKENS: —</span>
-              <button class="replay-btn mono" id="replayPipeline" type="button">↻ Replay Trace</button>
-            </div>
-            <div class="telemetry-body" id="pipeOutput">
-              Select a scenario above to run the architecture trace.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         03 / SELECTED PROJECTS (100% GenAI / Agentic / RAG / NLP / DL — ZERO CV)
-         =================================================================== -->
-    <section class="section" id="projects">
-      <div class="container">
-        <div class="grid-12 section-head reveal">
-          <div class="col-span-8">
-            <span class="eyebrow mono">03 / SELECTED WORK</span>
-            <h2 class="section-title">Projects &amp; Open-Source<br />AI Systems</h2>
-          </div>
-          <div class="col-span-4 section-aside">
-            <p class="body-copy">
-              Focused exclusively on Generative AI, Agentic Systems, Production RAG, LLM Fine-Tuning, and first-principles NLP.
-            </p>
+            <a class="social-sq" href="https://github.com/MostafaRabea1212/Graduation-project" target="_blank" rel="noopener noreferrer" aria-label="Graduation Project Documentation" title="Graduation Documentation">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h6"/></svg>
+            </a>
           </div>
         </div>
 
-        <div class="filter-bar reveal" role="tablist" aria-label="Filter projects by category">
-          <button class="filter-btn mono active" type="button" data-filter="all">All (07)</button>
-          <button class="filter-btn mono" type="button" data-filter="agentic">Agentic AI</button>
-          <button class="filter-btn mono" type="button" data-filter="rag">RAG &amp; LLM Serving</button>
-          <button class="filter-btn mono" type="button" data-filter="dl">NLP &amp; Deep Learning</button>
-        </div>
-
-        <div class="grid-12 projects-grid" id="projectsGrid"></div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         04 / TECHNICAL STACK
-         =================================================================== -->
-    <section class="section section-surface" id="skills">
-      <div class="container">
-        <div class="grid-12 section-head reveal">
-          <div class="col-span-12">
-            <span class="eyebrow mono">04 / TECHNICAL STACK</span>
-            <h2 class="section-title">Core Architecture &amp;<br />Specializations</h2>
-          </div>
-        </div>
-
-        <div class="grid-12 skills-grid">
-          <article class="panel skill-card reveal">
-            <div class="skill-head">
-              <span class="skill-idx mono">01</span>
-              <h3>Generative AI &amp; Agentic Systems</h3>
+        <div class="contact-right">
+          <form class="contact-card" id="contactForm">
+            <div class="field-group">
+              <label for="contactName">Name</label>
+              <input id="contactName" name="name" type="text" placeholder="Your name" required />
             </div>
-            <div class="skill-pills mono">
-              <span>LangChain</span><span>LangGraph</span><span>Multi-Agent Orchestration</span>
-              <span>Production RAG</span><span>Prompt Engineering</span><span>Human-in-the-Loop</span>
-              <span>LLM Guardrails</span><span>Conversation Memory</span><span>Structured Outputs</span>
+            <div class="field-group">
+              <label for="contactEmail">Email</label>
+              <input id="contactEmail" name="email" type="email" placeholder="you@company.com" required />
             </div>
-          </article>
-
-          <article class="panel skill-card reveal" data-delay="60">
-            <div class="skill-head">
-              <span class="skill-idx mono">02</span>
-              <h3>LLM Fine-Tuning, NLP &amp; Deep Learning</h3>
+            <div class="field-group">
+              <label for="contactProject">Your Project</label>
+              <textarea id="contactProject" name="project" rows="5" placeholder="Tell me about your project or role" required></textarea>
             </div>
-            <div class="skill-pills mono">
-              <span>PyTorch</span><span>Hugging Face Transformers</span><span>LLaMA-Factory</span>
-              <span>LoRA / PEFT</span><span>Supervised Fine-Tuning</span><span>vLLM Inference</span>
-              <span>BPE Tokenization</span><span>TensorFlow &amp; Keras</span><span>scikit-learn</span>
-            </div>
-          </article>
-
-          <article class="panel skill-card reveal" data-delay="120">
-            <div class="skill-head">
-              <span class="skill-idx mono">03</span>
-              <h3>Backend APIs, Vector DBs &amp; MLOps</h3>
-            </div>
-            <div class="skill-pills mono">
-              <span>FastAPI</span><span>Pydantic</span><span>AsyncIO</span>
-              <span>Uvicorn</span><span>Qdrant</span><span>Chroma</span>
-              <span>MongoDB &amp; Motor</span><span>Docker</span><span>Weights &amp; Biases</span>
-              <span>Postman</span><span>Git &amp; GitHub</span>
-            </div>
-          </article>
-
-          <article class="panel skill-card reveal" data-delay="180">
-            <div class="skill-head">
-              <span class="skill-idx mono">04</span>
-              <h3>Programming &amp; Data Foundations</h3>
-            </div>
-            <div class="skill-pills mono">
-              <span>Python</span><span>C++</span><span>Data Structures &amp; Algorithms</span>
-              <span>Problem Solving</span><span>NumPy</span><span>Pandas</span>
-              <span>Matplotlib</span><span>Linux / Ubuntu</span><span>System Architecture</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         05 / INTERACTIVE DEVELOPER CONSOLE
-         =================================================================== -->
-    <section class="section" id="terminal">
-      <div class="container">
-        <div class="grid-12 section-head reveal">
-          <div class="col-span-8">
-            <span class="eyebrow mono">05 / INTERACTIVE CONSOLE</span>
-            <h2 class="section-title">Query My Profile<br />Like an Engineer</h2>
-          </div>
-          <div class="col-span-4 section-aside">
-            <p class="body-copy">
-              Click a quick command or type directly — supports <code>whoami</code>, <code>projects</code>, <code>stack</code>, <code>education</code>, <code>contact</code>, and <code>help</code>.
-            </p>
-          </div>
-        </div>
-
-        <div class="panel terminal-shell reveal">
-          <div class="terminal-bar">
-            <span class="terminal-title mono">mostafa@ai-engineering:~/portfolio</span>
-            <button class="term-clear mono" id="termClearBtn" type="button">clear</button>
-          </div>
-
-          <div class="terminal-body mono" id="terminalOutput" role="log" aria-live="polite">
-            <div class="term-line term-muted"># Interactive AI portfolio shell initialized.</div>
-            <div class="term-line"><span class="term-prompt">mostafa@ai:~$</span> <span class="term-cmd">whoami</span></div>
-            <div class="term-line term-out">Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer (Egypt)</div>
-            <div class="term-line term-out">Focus: LangGraph · LangChain · Production RAG · LoRA Fine-Tuning · vLLM · FastAPI</div>
-          </div>
-
-          <div class="terminal-chips">
-            <button class="term-chip mono" type="button" data-cmd="projects">projects</button>
-            <button class="term-chip mono" type="button" data-cmd="stack">stack</button>
-            <button class="term-chip mono" type="button" data-cmd="rag-demo">rag-demo</button>
-            <button class="term-chip mono" type="button" data-cmd="education">education</button>
-            <button class="term-chip mono" type="button" data-cmd="contact">contact</button>
-            <button class="term-chip mono" type="button" data-cmd="help">help</button>
-          </div>
-
-          <form class="terminal-input-row mono" id="terminalForm" autocomplete="off">
-            <label for="terminalInput" class="term-prompt">mostafa@ai:~$</label>
-            <input id="terminalInput" type="text" placeholder="Type a command and press Enter..." spellcheck="false" />
-            <button type="submit" class="term-run" aria-label="Execute command">Run ↵</button>
+            <button type="submit" class="submit-btn">Submit</button>
           </form>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         06 / EDUCATION & VERIFIED CREDENTIALS
-         =================================================================== -->
-    <section class="section section-surface" id="education">
-      <div class="container">
-        <div class="grid-12 section-head reveal">
-          <div class="col-span-12">
-            <span class="eyebrow mono">06 / EDUCATION &amp; CREDENTIALS</span>
-            <h2 class="section-title">Academic Foundation &amp;<br />Specializations</h2>
-          </div>
-        </div>
-
-        <div class="edu-list">
-          <article class="grid-12 edu-row reveal">
-            <div class="edu-meta mono">
-              <span class="edu-tag">DEGREE</span>
-              <span class="edu-period">2023 — 2027 (Expected)</span>
-            </div>
-            <div class="edu-body">
-              <h3>B.Sc. in Artificial Intelligence</h3>
-              <p class="edu-org">Faculty of Computers and Artificial Intelligence — Minia National University</p>
-              <p class="body-copy">
-                AI Specialization focusing on Machine Learning, Deep Learning, Natural Language Processing,
-                and multi-agent system engineering — culminating in the <strong>AI Defense Committee</strong> graduation project.
-              </p>
-            </div>
-          </article>
-
-          <article class="grid-12 edu-row reveal" data-delay="60">
-            <div class="edu-meta mono">
-              <span class="edu-tag">CERTIFICATION</span>
-              <span class="edu-period">VERIFIED</span>
-            </div>
-            <div class="edu-body">
-              <h3>Deep Learning Specialization</h3>
-              <p class="edu-org">DeepLearning.AI — Andrew Ng</p>
-              <p class="body-copy">
-                Neural Networks, Optimization, Regularization, Sequence Models, Attention Mechanisms, and Transformer foundations.
-              </p>
-            </div>
-          </article>
-
-          <article class="grid-12 edu-row reveal" data-delay="120">
-            <div class="edu-meta mono">
-              <span class="edu-tag">CERTIFICATION</span>
-              <span class="edu-period">VERIFIED</span>
-            </div>
-            <div class="edu-body">
-              <h3>Machine Learning Specialization</h3>
-              <p class="edu-org">DeepLearning.AI &amp; Stanford Online — Andrew Ng</p>
-              <p class="body-copy">
-                Supervised &amp; Unsupervised Learning, Recommender Systems, and Reinforcement Learning foundations.
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================
-         07 / CONTACT
-         =================================================================== -->
-    <section class="section" id="contact">
-      <div class="container">
-        <div class="grid-12 contact-header reveal">
-          <div class="col-span-8">
-            <span class="eyebrow mono">07 / GET IN TOUCH</span>
-            <h2 class="contact-display">LET'S SHIP<br />INTELLIGENT SYSTEMS.</h2>
-          </div>
-          <div class="col-span-4 contact-intro">
-            <p class="body-copy">
-              Available for AI / ML internships, Agentic AI &amp; RAG backend engineering, and open-source collaboration.
-            </p>
-            <a href="mailto:mostafa6m666@gmail.com" class="btn btn-accent">Send Direct Email</a>
-          </div>
-        </div>
-
-        <div class="grid-12 contact-grid reveal" data-delay="80">
-          <button class="panel contact-card" type="button" data-copy="mostafa6m666@gmail.com">
-            <span class="contact-kicker mono">01 · EMAIL (CLICK TO COPY)</span>
-            <strong class="mono">mostafa6m666@gmail.com</strong>
-            <span class="contact-arrow mono">COPY →</span>
-          </button>
-
-          <a class="panel contact-card" href="https://wa.me/201032237270" target="_blank" rel="noopener noreferrer">
-            <span class="contact-kicker mono">02 · WHATSAPP</span>
-            <strong class="mono">+20 103 223 7270</strong>
-            <span class="contact-arrow mono">OPEN ↗</span>
-          </a>
-
-          <a class="panel contact-card" href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener noreferrer">
-            <span class="contact-kicker mono">03 · GITHUB</span>
-            <strong class="mono">@MostafaRabea1212</strong>
-            <span class="contact-arrow mono">PROFILE ↗</span>
-          </a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container grid-12 footer-grid mono">
-      <span class="footer-left">© 2026 MOSTAFA RABEA SHABAAN — AI &amp; AGENTIC SYSTEMS ENGINEER</span>
-      <span class="footer-right">MINIA, EGYPT · PRESS <kbd>CTRL+K</kbd> FOR COMMANDS</span>
+  <!-- =======================================================================
+       SECTION 9: DARK FOOTER WITH GIANT CLIPPED "MOSTAFA" WATERMARK
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-statement">
+        Building<br />
+        Production<br />
+        AI<br />
+        Systems.
+      </div>
+
+      <div class="footer-col">
+        <div class="footer-heading">/Quick links</div>
+        <div class="footer-pills">
+          <a href="#hero-section" class="footer-pill">Home</a>
+          <a href="#bio-section" class="footer-pill">About</a>
+          <a href="#services" class="footer-pill">Services</a>
+          <a href="#experience" class="footer-pill">Experience</a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <div class="footer-heading">/Contact</div>
+        <div class="footer-links">
+          <button type="button" class="footer-link-btn" data-copy="mostafa6m666@gmail.com">mostafa6m666@gmail.com</button>
+          <a href="https://wa.me/201032237270" target="_blank" rel="noopener noreferrer">+20 103 223 7270</a>
+          <span>Minia, Egypt</span>
+        </div>
+      </div>
     </div>
+
+    <div class="footer-watermark" aria-hidden="true">MOSTAFA</div>
   </footer>
 
-  <!-- Project Architecture Modal -->
+  <!-- =======================================================================
+       PROJECT ARCHITECTURE DEEP-DIVE MODAL
+       ======================================================================= -->
   <div class="modal-backdrop" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-panel">
-      <button class="modal-close mono" id="modalClose" type="button" aria-label="Close modal">✕</button>
-      <div class="modal-badge mono" id="modalCategory"></div>
-      <h3 id="modalTitle"></h3>
-      <p class="modal-desc" id="modalDesc"></p>
-      <div class="modal-section">
-        <h4 class="mono">System Design &amp; Technical Highlights</h4>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close modal">✕</button>
+      <div class="modal-kicker" id="modalKicker"></div>
+      <h3 class="modal-title" id="modalTitle"></h3>
+      <p class="modal-summary" id="modalSummary"></p>
+      <div class="modal-list-wrap">
+        <h4>Architecture &amp; Engineering Highlights</h4>
         <ul id="modalHighlights"></ul>
       </div>
-      <div class="modal-tags mono" id="modalTags"></div>
-      <div class="modal-footer">
-        <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-accent">
-          View Repository on GitHub ↗
+      <div class="modal-tags" id="modalTags"></div>
+      <div class="modal-actions">
+        <a id="modalGithub" href="#" target="_blank" rel="noopener noreferrer" class="modal-primary-btn">
+          <span>View Repository on GitHub</span>
+          <span>↗</span>
         </a>
       </div>
     </div>
   </div>
 
-  <!-- Command Palette (Ctrl + K) -->
-  <div class="modal-backdrop" id="cmdModal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Command Palette">
-    <div class="cmd-panel">
-      <div class="cmd-input-wrap">
-        <span class="cmd-prefix mono">&gt;</span>
-        <input id="cmdInput" type="text" placeholder="Jump to section, open repo, copy email..." autocomplete="off" />
-        <kbd>ESC</kbd>
+  <!-- =======================================================================
+       LIVE ARCHITECTURE SIMULATOR & DEVELOPER SHELL MODAL
+       ======================================================================= -->
+  <div class="modal-backdrop" id="labModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="labTitle">
+    <div class="modal-card modal-card-wide">
+      <button class="modal-close" id="labClose" type="button" aria-label="Close lab modal">✕</button>
+      <div class="lab-tabs">
+        <button class="lab-tab active" type="button" data-lab-tab="simulator">Live Architecture Simulator</button>
+        <button class="lab-tab" type="button" data-lab-tab="console">Developer Console</button>
       </div>
-      <div class="cmd-list" id="cmdList" role="listbox"></div>
+
+      <div class="lab-pane active" id="paneSimulator">
+        <h3 class="modal-title" id="labTitle">Agentic RAG &amp; vLLM Trace</h3>
+        <div class="sim-scenarios">
+          <button class="sim-sc-btn active" type="button" data-scenario="rag">Mini-RAG Backend</button>
+          <button class="sim-sc-btn" type="button" data-scenario="agents">Multi-Agent LangGraph</button>
+          <button class="sim-sc-btn" type="button" data-scenario="finetune">Qwen2.5 LoRA + vLLM</button>
+        </div>
+        <div class="sim-nodes">
+          <div class="sim-node" data-step="0"><span>01</span><strong>Ingest</strong><small>FastAPI</small></div>
+          <div class="sim-node" data-step="1"><span>02</span><strong>Embed</strong><small>BPE</small></div>
+          <div class="sim-node" data-step="2"><span>03</span><strong>Retrieve</strong><small>Qdrant</small></div>
+          <div class="sim-node" data-step="3"><span>04</span><strong>Route</strong><small>LangGraph</small></div>
+          <div class="sim-node" data-step="4"><span>05</span><strong>Verify</strong><small>vLLM</small></div>
+        </div>
+        <div class="sim-telemetry mono">
+          <div class="sim-meta">
+            <span id="simStatus">STATUS: READY</span>
+            <span id="simLatency">LATENCY: —</span>
+            <span id="simTokens">TOKENS: —</span>
+            <button type="button" id="simReplay" class="sim-replay">↻ Replay</button>
+          </div>
+          <div class="sim-log" id="simOutput">Select a scenario above to inspect execution telemetry.</div>
+        </div>
+      </div>
+
+      <div class="lab-pane" id="paneConsole">
+        <div class="console-out mono" id="consoleOutput">
+          <div class="c-muted"># Mostafa Rabea Shabaan — Interactive AI Portfolio Console</div>
+          <div><span class="c-prompt">mostafa@ai:~$</span> whoami</div>
+          <div class="c-res">AI &amp; Agentic Systems Engineer · Minia National University (B.Sc. AI 2027)</div>
+        </div>
+        <div class="console-chips">
+          <button type="button" class="c-chip mono" data-cmd="projects">projects</button>
+          <button type="button" class="c-chip mono" data-cmd="stack">stack</button>
+          <button type="button" class="c-chip mono" data-cmd="education">education</button>
+          <button type="button" class="c-chip mono" data-cmd="contact">contact</button>
+          <button type="button" class="c-chip mono" data-cmd="help">help</button>
+        </div>
+        <form class="console-form mono" id="consoleForm" autocomplete="off">
+          <span class="c-prompt">mostafa@ai:~$</span>
+          <input id="consoleInput" type="text" placeholder="Type command (whoami, projects, stack, contact, clear)..." spellcheck="false" />
+          <button type="submit">Run</button>
+        </form>
+      </div>
     </div>
   </div>
 
   <!-- Toast -->
-  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
 </body>
