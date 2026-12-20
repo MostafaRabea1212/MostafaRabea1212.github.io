@@ -2,6 +2,9 @@
   'use strict';
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
   /* =========================================================================
      1. Floating Centered Morph Navbar
@@ -20,21 +23,20 @@
     e.stopPropagation();
     setNavOpen(!floatingNav.classList.contains('open'));
   });
-
-  document.querySelectorAll('.fnav-pill').forEach((link) => {
-    link.addEventListener('click', () => setNavOpen(false));
-  });
-
+  document.querySelectorAll('.fnav-pill').forEach((link) => link.addEventListener('click', () => setNavOpen(false)));
   document.addEventListener('click', (e) => {
-    if (floatingNav?.classList.contains('open') && !floatingNav.contains(e.target)) {
-      setNavOpen(false);
-    }
+    if (floatingNav?.classList.contains('open') && !floatingNav.contains(e.target)) setNavOpen(false);
   });
 
   /* =========================================================================
-     2. Interactive Hero Constellation Canvas (Dark Nodes + Coral Target Rings)
+     2. Interactive Hero Constellation Canvas + Subtle 3D Icon Mouse Parallax
      ========================================================================= */
   const canvas = document.getElementById('constellationCanvas');
+  const heroStar = document.getElementById('heroStar');
+  const heroBolt = document.getElementById('heroBolt');
+  let mouseNorm = { x: 0, y: 0 };
+  let smoothMouse = { x: 0, y: 0 };
+
   if (canvas) {
     const ctx = canvas.getContext('2d');
     let W = 0;
@@ -51,13 +53,13 @@
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const count = Math.min(26, Math.max(14, Math.floor((W * H) / 48000)));
+      const count = Math.min(28, Math.max(16, Math.floor((W * H) / 45000)));
       nodes = Array.from({ length: count }, (_, i) => ({
         x: Math.random() * W,
         y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: (Math.random() - 0.5) * 0.28,
-        r: i % 5 === 0 ? 3.2 : 2.6,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+        r: i % 5 === 0 ? 3.2 : 2.5,
         coral: i % 5 === 0,
         ringed: i % 5 === 0 && i % 10 === 0,
         phase: Math.random() * Math.PI * 2
@@ -69,10 +71,14 @@
       const r = canvas.getBoundingClientRect();
       mouse.x = e.clientX - r.left;
       mouse.y = e.clientY - r.top;
+      mouseNorm.x = (mouse.x / Math.max(1, W) - 0.5) * 2;
+      mouseNorm.y = (mouse.y / Math.max(1, H) - 0.5) * 2;
     }, { passive: true });
     canvas.parentElement.addEventListener('mouseleave', () => {
       mouse.x = -9999;
       mouse.y = -9999;
+      mouseNorm.x = 0;
+      mouseNorm.y = 0;
     });
 
     initCanvas();
@@ -88,16 +94,14 @@
           n.y += n.vy;
           if (n.x < 12 || n.x > W - 12) n.vx *= -1;
           if (n.y < 12 || n.y > H - 12) n.vy *= -1;
-
           const dxm = mouse.x - n.x;
           const dym = mouse.y - n.y;
           const dm = Math.hypot(dxm, dym);
           if (dm < 130 && dm > 1) {
-            n.x -= (dxm / dm) * 0.35;
-            n.y -= (dym / dm) * 0.35;
+            n.x -= (dxm / dm) * 0.36;
+            n.y -= (dym / dm) * 0.36;
           }
         }
-
         for (let j = i + 1; j < nodes.length; j++) {
           const o = nodes[j];
           const d = Math.hypot(n.x - o.x, n.y - o.y);
@@ -115,7 +119,7 @@
 
       for (const n of nodes) {
         if (n.ringed) {
-          const pulse = 8 + Math.sin(t * 0.0022 + n.phase) * 2.5;
+          const pulse = 8.5 + Math.sin(t * 0.0024 + n.phase) * 2.6;
           ctx.beginPath();
           ctx.arc(n.x, n.y, pulse, 0, Math.PI * 2);
           ctx.strokeStyle = 'rgba(235, 77, 109, 0.28)';
@@ -128,17 +132,88 @@
         ctx.fill();
       }
 
+      // Smooth float + gentle mouse parallax on 3D chrome hero icons
+      if (!reducedMotion && heroStar && heroBolt) {
+        smoothMouse.x = lerp(smoothMouse.x, mouseNorm.x, 0.06);
+        smoothMouse.y = lerp(smoothMouse.y, mouseNorm.y, 0.06);
+        const fy1 = Math.sin(t * 0.0014) * 7;
+        const fy2 = Math.cos(t * 0.0013) * 8;
+        heroStar.style.transform = `translate3d(${(-smoothMouse.x * 10).toFixed(1)}px, ${(fy1 - smoothMouse.y * 8).toFixed(1)}px, 0) rotate(${(-2 + Math.sin(t * 0.001) * 3).toFixed(2)}deg)`;
+        heroBolt.style.transform = `translate3d(${(smoothMouse.x * 12).toFixed(1)}px, ${(fy2 + smoothMouse.y * 9).toFixed(1)}px, 0) rotate(${(3 + Math.cos(t * 0.0011) * 3).toFixed(2)}deg)`;
+      }
+
       if (!reducedMotion) requestAnimationFrame(drawConstellation);
     }
     requestAnimationFrame(drawConstellation);
   }
 
   /* =========================================================================
-     3. Scroll Choreography:
-        - Bio Portrait subtle 3D tilt modulation
-        - Blur-to-sharp display headings
-        - Word-by-word Quote opacity scrub
-        - Experience Left Coral Progress Bar
+     3. SIGNATURE CONTINUOUS 3D 180-DEGREE PORTRAIT FLIP (HERO -> BIO!)
+        Matches Screencast 00:01 -> 00:02 (90° edge-on) -> 00:03 -> 00:04!
+     ========================================================================= */
+  const heroBioWrapper = document.getElementById('heroBioWrapper');
+  const flyingStage = document.getElementById('flyingPortraitStage');
+  const flyingCard = document.getElementById('flyingPortraitCard');
+  const heroSlot = document.getElementById('heroPortraitSlot');
+  const bioSlot = document.getElementById('bioPortraitSlot');
+
+  let slotGeometry = null;
+  let flipCurrentP = 0;
+  let flipTargetP = 0;
+
+  function measurePortraitSlots() {
+    if (!heroBioWrapper || !heroSlot || !bioSlot || window.innerWidth <= 1024) {
+      slotGeometry = null;
+      return;
+    }
+    const wrapRect = heroBioWrapper.getBoundingClientRect();
+    const hRect = heroSlot.getBoundingClientRect();
+    const bRect = bioSlot.getBoundingClientRect();
+
+    slotGeometry = {
+      start: {
+        x: hRect.left - wrapRect.left,
+        y: hRect.top - wrapRect.top,
+        w: hRect.width,
+        h: hRect.height
+      },
+      end: {
+        x: bRect.left - wrapRect.left,
+        y: bRect.top - wrapRect.top,
+        w: bRect.width,
+        h: bRect.height
+      },
+      scrollSpan: Math.max(320, (bRect.top - wrapRect.top) - (window.innerHeight * 0.22))
+    };
+  }
+
+  function applyPortraitFlip(p) {
+    if (!slotGeometry || !flyingStage || !flyingCard) return;
+    const ep = easeInOutCubic(p);
+    const x = lerp(slotGeometry.start.x, slotGeometry.end.x, ep);
+    const y = lerp(slotGeometry.start.y, slotGeometry.end.y, ep);
+    const w = lerp(slotGeometry.start.w, slotGeometry.end.w, ep);
+    const h = lerp(slotGeometry.start.h, slotGeometry.end.h, ep);
+    const radius = lerp(14, 18, ep);
+
+    // Full 180° Y-axis flip from Grayscale Front (0°) -> Edge-On (90° @ p=0.5) -> Full Color Back (180° @ p=1.0)!
+    // Plus subtle editorial perspective tilt during arrival (00:03 -> 00:04)
+    const rotY = ep * 180;
+    const arriveTilt = Math.sin(p * Math.PI) * 5; // subtle dynamic pitch mid-flight
+    const settleTiltY = p > 0.7 ? (1 - p) * -18 : 0; // eases cleanly into settled framing
+
+    flyingStage.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
+    flyingStage.style.width = `${w.toFixed(2)}px`;
+    flyingStage.style.height = `${h.toFixed(2)}px`;
+    flyingCard.style.borderRadius = `${radius.toFixed(1)}px`;
+    flyingCard.style.transform = `rotateY(${(rotY + settleTiltY).toFixed(2)}deg) rotateX(${arriveTilt.toFixed(2)}deg)`;
+  }
+
+  /* =========================================================================
+     4. Smooth Scroll Choreography Loop:
+        - 180° 3D Portrait Flip (Spring-damped!)
+        - Sticky Word-by-Word Quote Opacity Scrub (Smooth soft feather!)
+        - Experience Left Vertical Coral Progress Line
      ========================================================================= */
   const quoteEl = document.getElementById('quoteText');
   let quoteWords = [];
@@ -152,69 +227,138 @@
   }
 
   const quoteSection = document.getElementById('quote-section');
-  const bioPortrait = document.getElementById('bioPortraitStage');
-  const bioSection = document.getElementById('bio-section');
   const expTimeline = document.getElementById('expTimeline');
   const expProgressBar = document.getElementById('expProgressBar');
 
-  function updateScrollEffects() {
+  let quoteCurrentP = 0;
+  let expCurrentP = 0;
+
+  function computeScrollTargets() {
     const vh = window.innerHeight;
-
-    // 1. Word-by-word scroll-scrubbed quote reveal
-    if (quoteSection && quoteWords.length) {
-      const rect = quoteSection.getBoundingClientRect();
-      const total = Math.max(1, rect.height - vh * 0.55);
-      const progress = Math.min(1, Math.max(0, (vh * 0.35 - rect.top) / total));
-      const litCount = Math.floor(progress * (quoteWords.length + 1));
-      quoteWords.forEach((word, idx) => {
-        word.classList.toggle('lit', idx < litCount);
-      });
-    }
-
-    // 2. Bio portrait gentle 3D tilt choreography on desktop
-    if (bioPortrait && bioSection && !reducedMotion && window.innerWidth > 1024) {
-      const r = bioSection.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height)));
-      const rotY = -18 + p * 12; // -18deg -> -6deg smoothly as you scroll through Bio
-      const skewY = -3 + p * 2;
-      bioPortrait.style.transform = `rotateY(${rotY.toFixed(2)}deg) rotateX(1.5deg) skewY(${skewY.toFixed(2)}deg)`;
-    }
-
-    // 3. Experience vertical coral progress bar
-    if (expTimeline && expProgressBar) {
-      const r = expTimeline.getBoundingClientRect();
-      const progress = Math.min(1, Math.max(0, (vh * 0.68 - r.top) / Math.max(1, r.height)));
-      expProgressBar.style.height = `${(progress * 100).toFixed(1)}%`;
+    if (slotGeometry) {
+      // Starts flipping shortly after Hero leaves top, completes right as Bio centers!
+      flipTargetP = clamp(window.scrollY / slotGeometry.scrollSpan, 0, 1);
     }
   }
 
-  window.addEventListener('scroll', updateScrollEffects, { passive: true });
-  window.addEventListener('resize', updateScrollEffects);
-  updateScrollEffects();
+  function animationTick() {
+    const vh = window.innerHeight;
 
-  // Blur-to-sharp reveal observer
-  const blurEls = Array.from(document.querySelectorAll('.reveal-blur, #bioHey'));
+    // 1. Continuous 3D Portrait Flip (damped spring feel)
+    if (slotGeometry) {
+      flipCurrentP = reducedMotion ? flipTargetP : lerp(flipCurrentP, flipTargetP, 0.14);
+      if (Math.abs(flipTargetP - flipCurrentP) < 0.0005) flipCurrentP = flipTargetP;
+      applyPortraitFlip(flipCurrentP);
+    }
+
+    // 2. Smooth Sticky Word-by-Word Quote Scrub (Screencast 00:05–00:08)
+    if (quoteSection && quoteWords.length) {
+      const r = quoteSection.getBoundingClientRect();
+      const scrollRunway = Math.max(1, r.height - vh);
+      const rawP = clamp(-r.top / scrollRunway, 0, 1);
+      quoteCurrentP = reducedMotion ? rawP : lerp(quoteCurrentP, rawP, 0.16);
+      const cursor = quoteCurrentP * (quoteWords.length + 2.5);
+      quoteWords.forEach((word, idx) => {
+        const local = clamp((cursor - idx) / 2.2, 0, 1);
+        const op = 0.14 + local * 0.86;
+        word.style.opacity = op.toFixed(3);
+      });
+    }
+
+    // 3. Experience Coral Left Scroll Progress Bar
+    if (expTimeline && expProgressBar) {
+      const r = expTimeline.getBoundingClientRect();
+      const rawExp = clamp((vh * 0.65 - r.top) / Math.max(1, r.height), 0, 1);
+      expCurrentP = reducedMotion ? rawExp : lerp(expCurrentP, rawExp, 0.15);
+      expProgressBar.style.height = `${(expCurrentP * 100).toFixed(2)}%`;
+    }
+
+    requestAnimationFrame(animationTick);
+  }
+
+  window.addEventListener('scroll', computeScrollTargets, { passive: true });
+  window.addEventListener('resize', () => {
+    measurePortraitSlots();
+    computeScrollTargets();
+    if (slotGeometry) applyPortraitFlip(flipTargetP);
+  });
+  window.addEventListener('load', () => {
+    measurePortraitSlots();
+    computeScrollTargets();
+    flipCurrentP = flipTargetP;
+    if (slotGeometry) applyPortraitFlip(flipCurrentP);
+  });
+
+  measurePortraitSlots();
+  computeScrollTargets();
+  flipCurrentP = flipTargetP;
+  if (slotGeometry) applyPortraitFlip(flipCurrentP);
+  requestAnimationFrame(animationTick);
+
+  /* =========================================================================
+     5. IntersectionObserver: Blur-to-Sharp, Upward Stagger, Watermark & Rolling KPI Counters
+     ========================================================================= */
+  const revealTargets = Array.from(document.querySelectorAll('.reveal-blur, .reveal-up, .reveal-stagger, .reveal-watermark'));
   if ('IntersectionObserver' in window && !reducedMotion) {
-    blurEls.forEach((el) => el.classList.add('reveal-blur'));
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) {
-            e.target.classList.add('in-view');
+            const delay = Number(e.target.dataset.delay || 0);
+            setTimeout(() => e.target.classList.add('in-view'), delay);
             obs.unobserve(e.target);
           }
         });
       },
-      { threshold: 0.18 }
+      { threshold: 0.14 }
     );
-    blurEls.forEach((el) => obs.observe(el));
-    setTimeout(() => blurEls.forEach((el) => el.classList.add('in-view')), 2200);
+    revealTargets.forEach((el) => obs.observe(el));
   } else {
-    blurEls.forEach((el) => el.classList.add('in-view'));
+    revealTargets.forEach((el) => el.classList.add('in-view'));
+  }
+
+  // Rolling KPI Counter Animation (Screencast 00:30 -> 00:31!)
+  const kpiNums = Array.from(document.querySelectorAll('.kpi-num[data-target]'));
+  function animateKpis() {
+    kpiNums.forEach((el) => {
+      if (el.dataset.done) return;
+      el.dataset.done = '1';
+      const target = Number(el.dataset.target) || 0;
+      const fmt = (n) => String(Math.round(n)).padStart(2, '0');
+      if (reducedMotion) {
+        el.textContent = fmt(target);
+        return;
+      }
+      const start = performance.now();
+      const dur = 950;
+      function step(now) {
+        const p = clamp((now - start) / dur, 0, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(eased * target);
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  const expKpis = document.getElementById('expKpis');
+  if (expKpis && 'IntersectionObserver' in window) {
+    const kpiObs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          animateKpis();
+          kpiObs.disconnect();
+        }
+      },
+      { threshold: 0.35 }
+    );
+    kpiObs.observe(expKpis);
+  } else {
+    animateKpis();
   }
 
   /* =========================================================================
-     4. Two-Row Tech Stack Pill Marquee (100% Clean Inline SVG + Crisp Labels)
+     6. Two-Row Opposite-Direction Dark Pill Tech Marquee (Silky Lerp Slowdown)
      ========================================================================= */
   const ICON_CODE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg>`;
   const ICON_GRAPH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.3 11 16.7 7M7.3 13l9.4 4"/></svg>`;
@@ -256,25 +400,51 @@
   function populateTechRow(id, items) {
     const el = document.getElementById(id);
     if (!el) return;
-    const html = items
-      .map((item) => `<div class="tech-pill">${item.icon || ''}<span>${item.label}</span></div>`)
-      .join('');
-    el.innerHTML = html + html;
+    const html = items.map((item) => `<div class="tech-pill">${item.icon || ''}<span>${item.label}</span></div>`).join('');
+    el.innerHTML = html + html + html;
   }
 
   populateTechRow('techRow1', TECH_ROW_1);
   populateTechRow('techRow2', TECH_ROW_2);
 
+  document.querySelectorAll('.tech-row').forEach((row) => {
+    const track = row.querySelector('.tech-track');
+    const dir = Number(row.dataset.dir) || -1;
+    const baseSpeed = Number(row.dataset.speed) || 0.5;
+    let speed = baseSpeed;
+    let targetSpeed = baseSpeed;
+    let offset = 0;
+
+    row.addEventListener('mouseenter', () => { targetSpeed = baseSpeed * 0.18; });
+    row.addEventListener('mouseleave', () => { targetSpeed = baseSpeed; });
+
+    if (!reducedMotion && track) {
+      function tickTech() {
+        speed = lerp(speed, targetSpeed, 0.06);
+        const third = track.scrollWidth / 3;
+        if (third > 0) {
+          offset += dir * speed;
+          if (offset <= -third) offset += third;
+          if (offset >= 0) offset -= third;
+          track.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
+        }
+        requestAnimationFrame(tickTech);
+      }
+      requestAnimationFrame(tickTech);
+    }
+  });
+
   /* =========================================================================
-     5. Services & Projects — 4 Horizontal Interactive Marquee Rows
-        (100% Verified GenAI / Agentic / RAG / Fine-Tuning / NLP Projects — ZERO CV)
+     7. Services & Projects — 4 Alternating Marquee Rows + "See all" End Cards
      ========================================================================= */
   const SERVICE_ROWS = [
     {
       num: '01',
       title: 'Generative AI & AI Agents',
-      countLabel: '4 systems',
-      speed: 0.42,
+      kicker: 'GENERATIVE AI & AGENTS',
+      countLabel: '4 demos',
+      dir: 1,
+      speed: 0.55,
       cards: [
         {
           id: 'multi-agent-research',
@@ -379,8 +549,10 @@
     {
       num: '02',
       title: 'Production RAG & Vector Systems',
-      countLabel: '4 systems',
-      speed: 0.36,
+      kicker: 'PRODUCTION RAG',
+      countLabel: '4 demos',
+      dir: -1,
+      speed: 0.48,
       cards: [
         {
           id: 'mini-rag-bilingual',
@@ -487,8 +659,10 @@
     {
       num: '03',
       title: 'LLM Fine-Tuning & Serving',
-      countLabel: '4 pipelines',
-      speed: 0.40,
+      kicker: 'LLM FINE-TUNING',
+      countLabel: '4 demos',
+      dir: 1,
+      speed: 0.52,
       cards: [
         {
           id: 'qwen-arabic-lora',
@@ -590,8 +764,10 @@
     {
       num: '04',
       title: 'First-Principles NLP & Deep Learning',
-      countLabel: '4 labs',
-      speed: 0.34,
+      kicker: 'NLP & DEEP LEARNING',
+      countLabel: '4 demos',
+      dir: -1,
+      speed: 0.44,
       cards: [
         {
           id: 'bpe-from-scratch',
@@ -706,33 +882,70 @@
         )
         .join('');
 
+      const seeAllHtml = `
+        <button class="see-all-card" type="button" data-category-idx="${rowIdx}">
+          <span class="see-all-kicker mono">${row.kicker}</span>
+          <span class="see-all-title">See all ${row.cards.length}<br>demos</span>
+          <span class="see-all-cta">View all <span>→</span></span>
+        </button>`;
+
+      const fullSeq = cardsHtml + seeAllHtml;
+
       return `
-        <div class="service-row-wrap" data-row-idx="${rowIdx}">
-          <button class="row-badge" type="button" data-card-id="${row.cards[0].id}">
+        <div class="service-row-wrap reveal-up" data-delay="${rowIdx * 80}">
+          <button class="row-badge" type="button" data-category-idx="${rowIdx}">
             <span class="row-badge-num">${row.num}</span>
             <span>${row.title}</span>
             <span class="row-badge-meta">· ${row.countLabel}</span>
             <span class="row-badge-arrow" aria-hidden="true">↗</span>
           </button>
-          <div class="service-scroller" data-speed="${row.speed}">
-            <div class="service-track">${cardsHtml}${cardsHtml}${cardsHtml}</div>
+          <div class="service-scroller" data-speed="${row.speed}" data-dir="${row.dir}">
+            <div class="service-track">${fullSeq}${fullSeq}${fullSeq}</div>
           </div>
         </div>`;
     }).join('');
 
-    // Smooth infinite auto-scroll + hover slow-down + drag-to-explore!
+    // Re-register new row elements with blur/up observer
+    const rowEls = servicesRowsEl.querySelectorAll('.reveal-up');
+    if ('IntersectionObserver' in window && !reducedMotion) {
+      const rObs = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            setTimeout(() => e.target.classList.add('in-view'), Number(e.target.dataset.delay || 0));
+            rObs.unobserve(e.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      rowEls.forEach((el) => rObs.observe(el));
+    } else {
+      rowEls.forEach((el) => el.classList.add('in-view'));
+    }
+
+    // Silky alternating-direction lerped marquee + smooth drag!
     document.querySelectorAll('.service-scroller').forEach((scroller, idx) => {
-      const baseSpeed = parseFloat(scroller.dataset.speed) || 0.4;
-      let isHovered = false;
+      const baseSpeed = parseFloat(scroller.dataset.speed) || 0.5;
+      const dir = parseFloat(scroller.dataset.dir) || 1;
+      let curSpeed = baseSpeed;
+      let targetSpeed = baseSpeed;
       let isDragging = false;
       let startX = 0;
       let startScroll = 0;
       let moved = false;
-      let pos = idx % 2 === 1 ? 180 : 0;
-      scroller.scrollLeft = pos;
 
-      scroller.addEventListener('mouseenter', () => { isHovered = true; });
-      scroller.addEventListener('mouseleave', () => { isHovered = false; isDragging = false; scroller.classList.remove('dragging'); });
+      // Start middle copy so both left & right directions have infinite seamless buffer!
+      let pos = 0;
+      requestAnimationFrame(() => {
+        const third = scroller.scrollWidth / 3;
+        pos = third + (idx * 160);
+        scroller.scrollLeft = pos;
+      });
+
+      scroller.addEventListener('mouseenter', () => { targetSpeed = baseSpeed * 0.2; });
+      scroller.addEventListener('mouseleave', () => {
+        targetSpeed = baseSpeed;
+        isDragging = false;
+        scroller.classList.remove('dragging');
+      });
 
       scroller.addEventListener('mousedown', (e) => {
         isDragging = true;
@@ -766,12 +979,15 @@
 
       if (!reducedMotion) {
         function step() {
+          curSpeed = lerp(curSpeed, targetSpeed, 0.06);
           if (!isDragging) {
-            const spd = isHovered ? baseSpeed * 0.22 : baseSpeed;
-            pos += spd;
             const third = scroller.scrollWidth / 3;
-            if (third > 0 && pos >= third * 2) pos -= third;
-            scroller.scrollLeft = pos;
+            if (third > 0) {
+              pos += dir * curSpeed;
+              if (pos >= third * 2) pos -= third;
+              if (pos <= third * 0.3) pos += third;
+              scroller.scrollLeft = pos;
+            }
           }
           requestAnimationFrame(step);
         }
@@ -782,10 +998,14 @@
     servicesRowsEl.querySelectorAll('[data-card-id]').forEach((btn) => {
       btn.addEventListener('click', () => openProjectModal(btn.dataset.cardId));
     });
+
+    servicesRowsEl.querySelectorAll('[data-category-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => openCategoryModal(Number(btn.dataset.categoryIdx)));
+    });
   }
 
   /* =========================================================================
-     6. Experience & Milestones Timeline (100% Authentic Verified Background)
+     8. Experience Timeline (Full-Row Jet-Black Hover Inversion + Coral Circle Arrow)
      ========================================================================= */
   const MILESTONES = [
     {
@@ -852,37 +1072,38 @@
 
   const expListEl = document.getElementById('expList');
   if (expListEl) {
-    expListEl.innerHTML = MILESTONES.map((m) => {
-      const action = m.cardId
-        ? `<button class="exp-arrow-btn" type="button" data-card-id="${m.cardId}" aria-label="Inspect ${m.title}">↗</button>`
-        : `<a class="exp-arrow-btn" href="${m.href}" target="_blank" rel="noopener noreferrer" aria-label="Open ${m.title}">↗</a>`;
-
-      return `
-        <article class="exp-row">
-          <div class="exp-idx">${m.idx}</div>
-          <div class="exp-date">${m.date}</div>
-          <div class="exp-main">
-            <div class="exp-head-line">
-              <h3 class="exp-company">${m.title}</h3>
-              ${m.now ? '<span class="now-pill">Now</span>' : ''}
-            </div>
-            <p class="exp-role">${m.role}</p>
+    expListEl.innerHTML = MILESTONES.map((m) => `
+      <article class="exp-row" ${m.cardId ? `data-card-id="${m.cardId}"` : `data-href="${m.href}"`} tabindex="0" role="button">
+        <div class="exp-idx">${m.idx}</div>
+        <div class="exp-date">${m.date}</div>
+        <div class="exp-main">
+          <div class="exp-head-line">
+            <h3 class="exp-company">${m.title}</h3>
+            ${m.now ? '<span class="now-pill">Now</span>' : ''}
           </div>
-          <div class="exp-tags">
-            <span class="exp-tag">${m.loc}</span>
-            <span class="exp-tag">${m.type}</span>
-          </div>
-          ${action}
-        </article>`;
-    }).join('');
+          <p class="exp-role">${m.role}</p>
+        </div>
+        <div class="exp-tags">
+          <span class="exp-tag">${m.loc}</span>
+          <span class="exp-tag">${m.type}</span>
+        </div>
+        <span class="exp-arrow-btn" aria-hidden="true">↗</span>
+      </article>`).join('');
 
-    expListEl.querySelectorAll('[data-card-id]').forEach((btn) => {
-      btn.addEventListener('click', () => openProjectModal(btn.dataset.cardId));
+    expListEl.querySelectorAll('.exp-row').forEach((row) => {
+      const activate = () => {
+        if (row.dataset.cardId) openProjectModal(row.dataset.cardId);
+        else if (row.dataset.href) window.open(row.dataset.href, '_blank', 'noopener,noreferrer');
+      };
+      row.addEventListener('click', activate);
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(); }
+      });
     });
   }
 
   /* =========================================================================
-     7. Engineering Highlights Strip (Exact Card Aesthetic as Reference Row)
+     9. Engineering Highlights Silky Lerp Horizontal Ticker
      ========================================================================= */
   const HIGHLIGHTS = [
     {
@@ -907,9 +1128,10 @@
     }
   ];
 
+  const highlightsWrap = document.getElementById('highlightsWrap');
   const highlightsTrack = document.getElementById('highlightsTrack');
-  if (highlightsTrack) {
-    const cardsHtml = HIGHLIGHTS.map(
+  if (highlightsWrap && highlightsTrack) {
+    const html = HIGHLIGHTS.map(
       (h) => `
       <article class="highlight-card">
         <p class="highlight-quote">${h.body}</p>
@@ -919,23 +1141,91 @@
         </div>
       </article>`
     ).join('');
-    highlightsTrack.innerHTML = cardsHtml + cardsHtml;
+    highlightsTrack.innerHTML = html + html + html;
+
+    let hOffset = 0;
+    let hSpeed = 0.42;
+    let hTarget = 0.42;
+    highlightsWrap.addEventListener('mouseenter', () => { hTarget = 0.08; });
+    highlightsWrap.addEventListener('mouseleave', () => { hTarget = 0.42; });
+
+    if (!reducedMotion) {
+      function tickHighlights() {
+        hSpeed = lerp(hSpeed, hTarget, 0.06);
+        const third = highlightsTrack.scrollWidth / 3;
+        if (third > 0) {
+          hOffset -= hSpeed;
+          if (hOffset <= -third) hOffset += third;
+          highlightsTrack.style.transform = `translate3d(${hOffset.toFixed(2)}px, 0, 0)`;
+        }
+        requestAnimationFrame(tickHighlights);
+      }
+      requestAnimationFrame(tickHighlights);
+    }
   }
 
   /* =========================================================================
-     8. Project Architecture Deep-Dive Modal
+     10. Contact Form Subtle Interactive Coral Glow
+     ========================================================================= */
+  const contactForm = document.getElementById('contactForm');
+  contactForm?.addEventListener('mousemove', (e) => {
+    const r = contactForm.getBoundingClientRect();
+    contactForm.style.setProperty('--gx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    contactForm.style.setProperty('--gy', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+  });
+
+  /* =========================================================================
+     11. Project Deep-Dive & Category "See All Demos" Modal
      ========================================================================= */
   const projectModal = document.getElementById('projectModal');
+  const modalBodySlot = document.getElementById('modalBodySlot');
 
   function openProjectModal(id) {
     const p = ALL_CARDS[id];
-    if (!p || !projectModal) return;
+    if (!p || !projectModal || !modalBodySlot) return;
     document.getElementById('modalKicker').textContent = p.category;
     document.getElementById('modalTitle').textContent = p.fullTitle;
     document.getElementById('modalSummary').textContent = p.summary;
-    document.getElementById('modalHighlights').innerHTML = p.highlights.map((h) => `<li>${h}</li>`).join('');
-    document.getElementById('modalTags').innerHTML = p.tags.map((t) => `<span>${t}</span>`).join('');
-    document.getElementById('modalGithub').href = p.github;
+    modalBodySlot.innerHTML = `
+      <div class="modal-list-wrap">
+        <h4>Architecture &amp; Engineering Highlights</h4>
+        <ul>${p.highlights.map((h) => `<li>${h}</li>`).join('')}</ul>
+      </div>
+      <div class="modal-tags">${p.tags.map((t) => `<span>${t}</span>`).join('')}</div>
+      <div class="modal-actions">
+        <a href="${p.github}" target="_blank" rel="noopener noreferrer" class="modal-primary-btn">
+          <span>View Repository on GitHub</span>
+          <span>↗</span>
+        </a>
+      </div>`;
+    projectModal.classList.add('open');
+    projectModal.setAttribute('aria-hidden', 'false');
+  }
+
+  function openCategoryModal(rowIdx) {
+    const row = SERVICE_ROWS[rowIdx];
+    if (!row || !projectModal || !modalBodySlot) return;
+    document.getElementById('modalKicker').textContent = `${row.num} / ${row.kicker}`;
+    document.getElementById('modalTitle').textContent = row.title;
+    document.getElementById('modalSummary').textContent = `All ${row.cards.length} real engineering systems & demos in this pillar. Click any item to inspect its architecture and GitHub repository.`;
+    modalBodySlot.innerHTML = `
+      <div class="category-list">
+        ${row.cards
+          .map(
+            (c) => `
+          <button type="button" class="category-item" data-open-card="${c.id}">
+            <div>
+              <strong>${c.fullTitle}</strong>
+              <span>${c.caption}</span>
+            </div>
+            <em>↗</em>
+          </button>`
+          )
+          .join('')}
+      </div>`;
+    modalBodySlot.querySelectorAll('[data-open-card]').forEach((b) => {
+      b.addEventListener('click', () => openProjectModal(b.dataset.openCard));
+    });
     projectModal.classList.add('open');
     projectModal.setAttribute('aria-hidden', 'false');
   }
@@ -946,12 +1236,10 @@
   }
 
   document.getElementById('modalClose')?.addEventListener('click', closeProjectModal);
-  projectModal?.addEventListener('click', (e) => {
-    if (e.target === projectModal) closeProjectModal();
-  });
+  projectModal?.addEventListener('click', (e) => { if (e.target === projectModal) closeProjectModal(); });
 
   /* =========================================================================
-     9. Live Architecture Simulator & Developer Console Modal
+     12. Live Architecture Simulator & Developer Console Modal
      ========================================================================= */
   const labModal = document.getElementById('labModal');
   const labTabs = document.querySelectorAll('.lab-tab');
@@ -1061,7 +1349,6 @@
   document.querySelectorAll('.sim-sc-btn').forEach((b) => b.addEventListener('click', () => runSim(b.dataset.scenario)));
   document.getElementById('simReplay')?.addEventListener('click', () => runSim(currentSim));
 
-  // Console Commands
   const consoleOutput = document.getElementById('consoleOutput');
   const consoleInput = document.getElementById('consoleInput');
   const CMD_MAP = {
@@ -1093,7 +1380,6 @@
     const cmd = raw.trim().toLowerCase();
     if (!cmd || !consoleOutput) return;
     const esc = (s) => s.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
     if (cmd === 'clear') {
       consoleOutput.innerHTML = '<div class="c-muted"># Cleared. Type "help" for commands.</div>';
       return;
@@ -1101,7 +1387,6 @@
     const line = document.createElement('div');
     line.innerHTML = `<span class="c-prompt">mostafa@ai:~$</span> ${esc(cmd)}`;
     consoleOutput.appendChild(line);
-
     const out = CMD_MAP[cmd] || [`Unknown command: '${cmd}'. Type 'help'.`];
     out.forEach((txt) => {
       const r = document.createElement('div');
@@ -1120,7 +1405,7 @@
   document.querySelectorAll('.c-chip').forEach((c) => c.addEventListener('click', () => runConsoleCmd(c.dataset.cmd)));
 
   /* =========================================================================
-     10. Contact Form, Clipboard & Toast
+     13. Contact Form Submit, Clipboard & Toast
      ========================================================================= */
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -1156,7 +1441,7 @@
     el.addEventListener('click', () => copyText(el.getAttribute('data-copy')));
   });
 
-  document.getElementById('contactForm')?.addEventListener('submit', (e) => {
+  contactForm?.addEventListener('submit', (e) => {
     e.preventDefault();
     const name = document.getElementById('contactName').value.trim();
     const email = document.getElementById('contactEmail').value.trim();

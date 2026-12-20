@@ -15,11 +15,11 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Subtle Paper-Grain Editorial Overlay (Matches Reference Texture) -->
+  <!-- Subtle Paper-Grain Editorial Overlay -->
   <div class="grain-overlay" aria-hidden="true"></div>
 
   <!-- =======================================================================
-       FLOATING CENTERED DARK PILL NAVBAR (Morphs Smoothly on Click)
+       FLOATING CENTERED DARK PILL NAVBAR (Smooth Vertical Morph on Click)
        ======================================================================= -->
   <header class="floating-nav-wrap">
     <nav class="floating-nav" id="floatingNav" aria-label="Primary Navigation">
@@ -45,134 +45,145 @@
 
   <main>
     <!-- =======================================================================
-         SECTION 1: HERO (Constellation Canvas + Giant AI ENGINEER + 3D Icons + Portrait)
+         SHARED HERO + BIO STAGE (Single Continuous 3D 180-Degree Flipping Portrait!)
          ======================================================================= -->
-    <section class="hero-section" id="hero-section">
-      <canvas id="constellationCanvas" aria-hidden="true"></canvas>
-
-      <div class="hero-inner">
-        <div class="hero-stage">
-          <!-- Center Massive Headline + Overlaid Glossy 3D Chrome Icons -->
-          <div class="hero-title-wrap">
-            <!-- 3D Glossy 4-Point Sparkle overlaid on top-left of 'A' -->
-            <div class="hero-icon-star" aria-hidden="true">
-              <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="starRim" x1="16" y1="14" x2="120" y2="124" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#c4b5fd"/>
-                    <stop offset="28%" stop-color="#e2e8f0"/>
-                    <stop offset="65%" stop-color="#4b5563"/>
-                    <stop offset="100%" stop-color="#09090b"/>
-                  </linearGradient>
-                  <linearGradient id="starFace" x1="30" y1="22" x2="112" y2="118" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#27272a"/>
-                    <stop offset="45%" stop-color="#0d0d10"/>
-                    <stop offset="100%" stop-color="#040405"/>
-                  </linearGradient>
-                  <filter id="iconShadow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="4" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.28"/>
-                  </filter>
-                </defs>
-                <!-- Extruded 3D Metallic Back Rim -->
-                <path d="M74 10 C77 45 95 63 130 66 C95 69 77 87 74 122 C71 87 53 69 18 66 C53 63 71 45 74 10 Z" fill="url(#starRim)" filter="url(#iconShadow)"/>
-                <!-- Glossy Obsidian Front Face -->
-                <path d="M68 14 C71 48 88 65 122 68 C88 71 71 88 68 122 C65 88 48 71 14 68 C48 65 65 48 68 14 Z" fill="url(#starFace)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
-                <!-- Subtle Specular Glint -->
-                <path d="M68 24 C70 46 80 58 98 63 C79 62 70 50 68 24 Z" fill="rgba(226,232,240,0.22)"/>
-              </svg>
-            </div>
-
-            <h1 class="hero-headline">AI ENGINEER</h1>
-
-            <!-- 3D Glossy Lightning Bolt overlaid on bottom-right of 'R' -->
-            <div class="hero-icon-bolt" aria-hidden="true">
-              <svg viewBox="0 0 160 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <linearGradient id="boltRim" x1="22" y1="16" x2="132" y2="164" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#a78bfa"/>
-                    <stop offset="32%" stop-color="#f1f5f9"/>
-                    <stop offset="68%" stop-color="#64748b"/>
-                    <stop offset="100%" stop-color="#09090b"/>
-                  </linearGradient>
-                  <linearGradient id="boltFace" x1="34" y1="24" x2="122" y2="156" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#27272a"/>
-                    <stop offset="50%" stop-color="#0d0d10"/>
-                    <stop offset="100%" stop-color="#050507"/>
-                  </linearGradient>
-                  <filter id="boltShadow" x="-20%" y="-20%" width="140%" height="140%">
-                    <feDropShadow dx="4" dy="12" stdDeviation="9" flood-color="#000000" flood-opacity="0.28"/>
-                  </filter>
-                </defs>
-                <!-- Extruded Chrome Rim -->
-                <path d="M98 14 L34 94 L76 96 L58 164 L128 76 L86 74 L98 14 Z" fill="url(#boltRim)" stroke="url(#boltRim)" stroke-width="6" stroke-linejoin="round" filter="url(#boltShadow)"/>
-                <!-- Glossy Dark Face -->
-                <path d="M104 18 L42 94 L82 96 L64 160 L132 76 L92 74 L104 18 Z" fill="url(#boltFace)" stroke="rgba(255,255,255,0.22)" stroke-width="1.3" stroke-linejoin="round"/>
-                <!-- Metallic Edge Specular -->
-                <path d="M100 28 L52 88 L64 88 L98 38 Z" fill="rgba(226,232,240,0.20)"/>
-              </svg>
-            </div>
+    <div class="hero-bio-wrapper" id="heroBioWrapper">
+      <!-- Single Continuous 3D Double-Sided Portrait Layer (Desktop Scroll Flip 0° -> 180°) -->
+      <div class="flying-portrait-stage" id="flyingPortraitStage" aria-hidden="true">
+        <div class="flying-portrait-card" id="flyingPortraitCard">
+          <!-- Front Face (Hero): Crisp Grayscale -->
+          <div class="portrait-face portrait-front">
+            <img src="assets/mostafa-portrait.jpg" alt="Mostafa Rabea Shabaan — AI Engineer" width="864" height="1152" fetchpriority="high" />
           </div>
-        </div>
-
-        <!-- Bottom Bar: ©2026 | Grayscale Studio Portrait | BUILDING SINCE 2023 -->
-        <div class="hero-bottom">
-          <div class="hero-year">©2026</div>
-
-          <div class="hero-portrait-card" id="heroPortrait">
-            <img
-              src="assets/mostafa-portrait.jpg"
-              alt="Mostafa Rabea Shabaan — AI Engineer"
-              width="980"
-              height="1306"
-              fetchpriority="high"
-            />
+          <!-- Back Face (Bio): Full Bright Studio Color (Revealed Mid-Flip at 90°!) -->
+          <div class="portrait-face portrait-back">
+            <img src="assets/mostafa-portrait.jpg" alt="Mostafa Rabea Shabaan — AI Engineer" width="864" height="1152" />
           </div>
-
-          <div class="hero-since">BUILDING SINCE 2023</div>
         </div>
       </div>
-    </section>
 
-    <!-- =======================================================================
-         SECTION 2: BIO ("Hey!" + Scroll-Tilted Full-Color Portrait + 3-Col Narrative)
-         ======================================================================= -->
-    <section class="bio-section" id="bio-section">
-      <div class="container bio-grid">
-        <div class="bio-col-left">
-          <h2 class="display-xl bio-hey" id="bioHey">Hey!</h2>
-          <p class="bio-lead">
-            <strong>I’m Mostafa Rabea Shabaan, an AI engineer based in Egypt,</strong> building generative AI systems, multi-agent workflows, and the production RAG backends behind them.
-          </p>
-        </div>
+      <!-- SECTION 1: HERO -->
+      <section class="hero-section" id="hero-section">
+        <canvas id="constellationCanvas" aria-hidden="true"></canvas>
 
-        <div class="bio-col-center">
-          <div class="bio-portrait-stage" id="bioPortraitStage">
-            <img
-              src="assets/mostafa-portrait.jpg"
-              alt="Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer"
-              width="980"
-              height="1306"
-            />
+        <div class="hero-inner">
+          <div class="hero-stage">
+            <div class="hero-title-wrap" id="heroTitleWrap">
+              <!-- 3D Glossy Chrome 4-Point Sparkle overlaid on top-left of 'A' -->
+              <div class="hero-icon-star" id="heroStar" aria-hidden="true">
+                <svg viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="starRim" x1="16" y1="14" x2="120" y2="124" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#c4b5fd"/>
+                      <stop offset="28%" stop-color="#e2e8f0"/>
+                      <stop offset="65%" stop-color="#4b5563"/>
+                      <stop offset="100%" stop-color="#09090b"/>
+                    </linearGradient>
+                    <linearGradient id="starFace" x1="30" y1="22" x2="112" y2="118" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#27272a"/>
+                      <stop offset="45%" stop-color="#0d0d10"/>
+                      <stop offset="100%" stop-color="#040405"/>
+                    </linearGradient>
+                    <filter id="iconShadow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feDropShadow dx="4" dy="10" stdDeviation="8" flood-color="#000000" flood-opacity="0.28"/>
+                    </filter>
+                  </defs>
+                  <path d="M74 10 C77 45 95 63 130 66 C95 69 77 87 74 122 C71 87 53 69 18 66 C53 63 71 45 74 10 Z" fill="url(#starRim)" filter="url(#iconShadow)"/>
+                  <path d="M68 14 C71 48 88 65 122 68 C88 71 71 88 68 122 C65 88 48 71 14 68 C48 65 65 48 68 14 Z" fill="url(#starFace)" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+                  <path d="M68 24 C70 46 80 58 98 63 C79 62 70 50 68 24 Z" fill="rgba(226,232,240,0.22)"/>
+                </svg>
+              </div>
+
+              <h1 class="hero-headline">AI ENGINEER</h1>
+
+              <!-- 3D Glossy Chrome Lightning Bolt overlaid on bottom-right of 'R' -->
+              <div class="hero-icon-bolt" id="heroBolt" aria-hidden="true">
+                <svg viewBox="0 0 160 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="boltRim" x1="22" y1="16" x2="132" y2="164" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#a78bfa"/>
+                      <stop offset="32%" stop-color="#f1f5f9"/>
+                      <stop offset="68%" stop-color="#64748b"/>
+                      <stop offset="100%" stop-color="#09090b"/>
+                    </linearGradient>
+                    <linearGradient id="boltFace" x1="34" y1="24" x2="122" y2="156" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#27272a"/>
+                      <stop offset="50%" stop-color="#0d0d10"/>
+                      <stop offset="100%" stop-color="#050507"/>
+                    </linearGradient>
+                    <filter id="boltShadow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feDropShadow dx="4" dy="12" stdDeviation="9" flood-color="#000000" flood-opacity="0.28"/>
+                    </filter>
+                  </defs>
+                  <path d="M98 14 L34 94 L76 96 L58 164 L128 76 L86 74 L98 14 Z" fill="url(#boltRim)" stroke="url(#boltRim)" stroke-width="6" stroke-linejoin="round" filter="url(#boltShadow)"/>
+                  <path d="M104 18 L42 94 L82 96 L64 160 L132 76 L92 74 L104 18 Z" fill="url(#boltFace)" stroke="rgba(255,255,255,0.22)" stroke-width="1.3" stroke-linejoin="round"/>
+                  <path d="M100 28 L52 88 L64 88 L98 38 Z" fill="rgba(226,232,240,0.20)"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: ©2026 | Portrait Anchor Slot | BUILDING SINCE 2023 -->
+          <div class="hero-bottom">
+            <div class="hero-year">©2026</div>
+
+            <div class="hero-portrait-slot" id="heroPortraitSlot">
+              <!-- Visible fallback on small screens; desktop renders the continuous 3D flying card directly in this exact slot -->
+              <img
+                class="mobile-only-portrait mobile-grayscale"
+                src="assets/mostafa-portrait.jpg"
+                alt="Mostafa Rabea Shabaan — AI Engineer"
+                width="864"
+                height="1152"
+              />
+            </div>
+
+            <div class="hero-since">BUILDING SINCE 2023</div>
           </div>
         </div>
+      </section>
 
-        <div class="bio-col-right">
-          <p class="body-lg">
-            Over 3+ years of focused AI engineering I’ve built across generative AI, stateful LangGraph orchestration, Arabic LLM fine-tuning, and containerized FastAPI backends — shipping end-to-end systems from first principles, not API glue.
-          </p>
-          <p class="body-lg">
-            From implementing Byte Pair Encoding from scratch to serving LoRA fine-tuned Qwen2.5 models on vLLM and architecting the AI Defense Committee multi-agent graduation system at Minia National University.
-          </p>
-          <a href="#services" class="view-services-link">
-            <span>View Services</span>
-            <span class="sq-arrow" aria-hidden="true">↗</span>
-          </a>
+      <!-- SECTION 2: BIO -->
+      <section class="bio-section" id="bio-section">
+        <div class="container bio-grid">
+          <div class="bio-col-left">
+            <h2 class="display-xl reveal-blur" id="bioHey">Hey!</h2>
+            <p class="bio-lead reveal-up" data-delay="120">
+              <strong>I’m Mostafa Rabea Shabaan, an AI engineer based in Egypt,</strong> building generative AI systems, multi-agent workflows, and the production RAG backends behind them.
+            </p>
+          </div>
+
+          <div class="bio-col-center">
+            <div class="bio-portrait-slot" id="bioPortraitSlot">
+              <!-- Visible fallback on small screens; desktop lands the 180° flipped full-color card cleanly here! -->
+              <img
+                class="mobile-only-portrait mobile-color"
+                src="assets/mostafa-portrait.jpg"
+                alt="Mostafa Rabea Shabaan — AI &amp; Agentic Systems Engineer"
+                width="864"
+                height="1152"
+              />
+            </div>
+          </div>
+
+          <div class="bio-col-right">
+            <p class="body-lg reveal-up" data-delay="160">
+              Over 3+ years of focused AI engineering I’ve built across generative AI, stateful LangGraph orchestration, Arabic LLM fine-tuning, and containerized FastAPI backends — shipping end-to-end systems from first principles, not API glue.
+            </p>
+            <p class="body-lg reveal-up" data-delay="240">
+              From implementing Byte Pair Encoding from scratch to serving LoRA fine-tuned Qwen2.5 models on vLLM and architecting the AI Defense Committee multi-agent graduation system at Minia National University.
+            </p>
+            <a href="#services" class="view-services-link reveal-up" data-delay="310">
+              <span>View Services</span>
+              <span class="sq-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- =======================================================================
-         SECTION 3: SCROLL-SCRUBBED WORD-BY-WORD EDITORIAL STATEMENT
+         SECTION 3: PINNED STICKY WORD-BY-WORD SCROLL-SCRUBBED STATEMENT
          ======================================================================= -->
     <section class="quote-section" id="quote-section">
       <div class="quote-sticky">
@@ -185,25 +196,25 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 4: TWO-ROW DARK PILL TECH STACK MARQUEE (ZERO BROKEN ICONS)
+         SECTION 4: TWO-ROW OPPOSITE-DIRECTION DARK PILL TECH MARQUEE
          ======================================================================= -->
     <section class="tech-marquee-section" aria-label="Core AI Engineering Stack">
-      <div class="marquee-row marquee-left">
-        <div class="marquee-track" id="techRow1"></div>
+      <div class="tech-row" data-dir="-1" data-speed="0.55">
+        <div class="tech-track" id="techRow1"></div>
       </div>
-      <div class="marquee-row marquee-right">
-        <div class="marquee-track" id="techRow2"></div>
+      <div class="tech-row" data-dir="1" data-speed="0.50">
+        <div class="tech-track" id="techRow2"></div>
       </div>
     </section>
 
     <!-- =======================================================================
-         SECTION 5: SERVICES & PROJECTS (4 Horizontal Draggable Marquee Rows)
+         SECTION 5: SERVICES & PROJECTS (4 Alternating Marquee Rows + "See all" End Cards)
          ======================================================================= -->
     <section class="services-section" id="services">
       <div class="container services-head">
         <h2 class="display-xl reveal-blur">Services &amp;<br />Projects</h2>
-        <p class="services-sub">
-          My four engineering pillars, shown through real open-source systems. Hover to slow a row, drag to explore, click any card to inspect architecture.
+        <p class="services-sub reveal-up" data-delay="120">
+          My four engineering pillars, shown through real open-source systems. Hover to slow a row, drag to explore, click to see every demo.
         </p>
       </div>
 
@@ -211,23 +222,23 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 6: EXPERIENCE & MILESTONES (KPIs + Coral Scroll Progress Line)
+         SECTION 6: EXPERIENCE (Rolling KPI Counters + Coral Line + Jet-Black Hover Inversion!)
          ======================================================================= -->
     <section class="experience-section" id="experience">
       <div class="container">
         <h2 class="display-xl reveal-blur exp-title">Experience</h2>
 
-        <div class="exp-kpis">
+        <div class="exp-kpis" id="expKpis">
           <div class="kpi-item">
-            <div class="kpi-num">09</div>
+            <div class="kpi-num" data-target="9">00</div>
             <div class="kpi-label">Open-source AI repos</div>
           </div>
           <div class="kpi-item">
-            <div class="kpi-num">12</div>
+            <div class="kpi-num" data-target="12">00</div>
             <div class="kpi-label">LangGraph workflows</div>
           </div>
           <div class="kpi-item">
-            <div class="kpi-num kpi-accent">01</div>
+            <div class="kpi-num kpi-accent" data-target="1">00</div>
             <div class="kpi-label">Active flagship AI system</div>
           </div>
         </div>
@@ -243,34 +254,34 @@
     </section>
 
     <!-- =======================================================================
-         SECTION 7: ENGINEERING HIGHLIGHTS (Exact Horizontal Editorial Card Strip)
+         SECTION 7: ENGINEERING HIGHLIGHTS (Silky Horizontal Ticker + Simulator Trigger)
          ======================================================================= -->
     <section class="highlights-section" id="highlights">
       <div class="container highlights-head">
-        <h3 class="sub-heading">Engineering Highlights</h3>
-        <button class="sim-launch-btn" id="openSimulatorBtn" type="button">
+        <h3 class="sub-heading reveal-up">Engineering Highlights</h3>
+        <button class="sim-launch-btn reveal-up" id="openSimulatorBtn" type="button" data-delay="80">
           <span>Run Live RAG Simulator</span>
           <span class="sq-arrow" aria-hidden="true">↗</span>
         </button>
       </div>
 
-      <div class="highlights-marquee-wrap">
+      <div class="highlights-marquee-wrap" id="highlightsWrap">
         <div class="highlights-track" id="highlightsTrack"></div>
       </div>
     </section>
 
     <!-- =======================================================================
-         SECTION 8: CONTACT ("Let's build." Split Info + Dark Rounded Form Card)
+         SECTION 8: CONTACT ("Let's build." Split Info + Interactive Glow Dark Form Card)
          ======================================================================= -->
     <section class="contact-section" id="contact">
       <div class="container contact-grid">
         <div class="contact-left">
           <h2 class="display-xl reveal-blur">Let’s build.</h2>
-          <p class="contact-sub">
+          <p class="contact-sub reveal-up" data-delay="100">
             Have an AI system in mind, or a role to fill? Send the details and I’ll reply within a day.
           </p>
 
-          <div class="info-table">
+          <div class="info-table reveal-up" data-delay="160">
             <div class="info-row">
               <span class="info-key">Based in</span>
               <span class="info-val">Minia, Egypt</span>
@@ -285,7 +296,7 @@
             </div>
           </div>
 
-          <div class="social-row">
+          <div class="social-row reveal-stagger" id="socialRow">
             <a class="social-sq" href="https://github.com/MostafaRabea1212" target="_blank" rel="noopener noreferrer" aria-label="GitHub Profile" title="GitHub">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.6.5.5 5.6.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.3.8-.6v-2.1c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12C23.5 5.6 18.4.5 12 .5z"/></svg>
             </a>
@@ -304,8 +315,9 @@
           </div>
         </div>
 
-        <div class="contact-right">
+        <div class="contact-right reveal-up" data-delay="120">
           <form class="contact-card" id="contactForm">
+            <div class="contact-card-glow" aria-hidden="true"></div>
             <div class="field-group">
               <label for="contactName">Name</label>
               <input id="contactName" name="name" type="text" placeholder="Your name" required />
@@ -326,18 +338,18 @@
   </main>
 
   <!-- =======================================================================
-       SECTION 9: DARK FOOTER WITH GIANT CLIPPED "MOSTAFA" WATERMARK
+       SECTION 9: DARK FOOTER (Blur-to-Sharp Reveal + Giant Rising MOSTAFA Watermark)
        ======================================================================= -->
-  <footer class="site-footer">
+  <footer class="site-footer" id="siteFooter">
     <div class="container footer-top">
-      <div class="footer-statement">
+      <div class="footer-statement reveal-blur">
         Building<br />
         Production<br />
         AI<br />
         Systems.
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col reveal-up" data-delay="120">
         <div class="footer-heading">/Quick links</div>
         <div class="footer-pills">
           <a href="#hero-section" class="footer-pill">Home</a>
@@ -347,7 +359,7 @@
         </div>
       </div>
 
-      <div class="footer-col">
+      <div class="footer-col reveal-up" data-delay="200">
         <div class="footer-heading">/Contact</div>
         <div class="footer-links">
           <button type="button" class="footer-link-btn" data-copy="mostafa6m666@gmail.com">mostafa6m666@gmail.com</button>
@@ -357,11 +369,11 @@
       </div>
     </div>
 
-    <div class="footer-watermark" aria-hidden="true">MOSTAFA</div>
+    <div class="footer-watermark reveal-watermark" aria-hidden="true">MOSTAFA</div>
   </footer>
 
   <!-- =======================================================================
-       PROJECT ARCHITECTURE DEEP-DIVE MODAL
+       PROJECT ARCHITECTURE DEEP-DIVE MODAL (Also supports Category "See all N demos")
        ======================================================================= -->
   <div class="modal-backdrop" id="projectModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
@@ -369,17 +381,7 @@
       <div class="modal-kicker" id="modalKicker"></div>
       <h3 class="modal-title" id="modalTitle"></h3>
       <p class="modal-summary" id="modalSummary"></p>
-      <div class="modal-list-wrap">
-        <h4>Architecture &amp; Engineering Highlights</h4>
-        <ul id="modalHighlights"></ul>
-      </div>
-      <div class="modal-tags" id="modalTags"></div>
-      <div class="modal-actions">
-        <a id="modalGithub" href="#" target="_blank" rel="noopener noreferrer" class="modal-primary-btn">
-          <span>View Repository on GitHub</span>
-          <span>↗</span>
-        </a>
-      </div>
+      <div id="modalBodySlot"></div>
     </div>
   </div>
 
